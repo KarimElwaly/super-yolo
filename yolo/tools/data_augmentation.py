@@ -64,6 +64,8 @@ class PadAndResize:
 
     def __call__(self, image: Image, boxes):
         img_width, img_height = image.size
+        if img_width == self.target_width and img_height == self.target_height:
+            return image, boxes, torch.tensor([1.0, 0, 0, 0, 0])
         scale = min(self.target_width / img_width, self.target_height / img_height)
         new_width, new_height = int(img_width * scale), int(img_height * scale)
 

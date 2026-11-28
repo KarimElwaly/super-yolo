@@ -3,13 +3,57 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import cv2
 import numpy as np
 import openvino as ov
+import psutil
 import supervision as sv
+
+
+def detect_physical_p_cores() -> int:
+    """Estimate physical P-core count for default OpenVINO CPU stream sizing."""
+    phys = psutil.cpu_count(logical=False)
+    if phys and phys > 0:
+        return int(phys)
+    logical = os.cpu_count() or 1
+    return max(1, int(logical))
+
+
+def default_throughput_streams() -> int:
+    """Return bounded default stream count `min(4, physical_P_cores)` for THROUGHPUT mode."""
+    return max(1, min(4, detect_physical_p_cores()))
+
+
+def resolve_class_filter(
+    target_classes: Optional[Sequence[Union[int, str]]],
+    class_names: Sequence[str],
+) -> Optional[np.ndarray]:
+    """Resolve class IDs or names into a sorted unique int64 array, or None for all classes."""
+    if not target_classes:
+        return None
+    name_to_id = {str(name).strip().lower(): idx for idx, name in enumerate(class_names)}
+    resolved: set[int] = set()
+    for raw in target_classes:
+        if isinstance(raw, (int, np.integer)):
+            resolved.add(int(raw))
+            continue
+        for token in str(raw).split(","):
+            item = token.strip()
+            if not item:
+                continue
+            if item.lstrip("-").isdigit():
+                resolved.add(int(item))
+            elif item.lower() in name_to_id:
+                resolved.add(name_to_id[item.lower()])
+            else:
+                raise ValueError(f"Unknown class '{item}'. Available: {list(class_names)}")
+    if not resolved:
+        return None
+    return np.array(sorted(resolved), dtype=np.int64)
 
 
 def letterbox_bgr(
@@ -81,13 +125,14 @@ class OpenVINODetector:
         self,
         model_xml_path: Union[str, Path],
         num_threads: int = 4,
-        num_streams: int = 1,
+        num_streams: Optional[int] = None,
         performance_hint: str = "LATENCY",
         conf_threshold: float = 0.25,
         iou_threshold: float = 0.45,
         device: str = "CPU",
         max_det: int = 300,
         letterbox_embedded: Optional[bool] = None,
+        allowed_classes: Optional[Sequence[Union[int, str]]] = None,
     ) -> None:
         self.model_xml_path = Path(model_xml_path)
         if not self.model_xml_path.is_file():
@@ -99,8 +144,15 @@ class OpenVINODetector:
         self.max_det = int(max_det)
         self.device = str(device)
         self.num_threads = int(num_threads)
-        self.num_streams = int(num_streams)
         self.performance_hint = str(performance_hint)
+        if num_streams is None or int(num_streams) <= 0:
+            self.num_streams = (
+                default_throughput_streams()
+                if self.performance_hint.upper() == "THROUGHPUT"
+                else 1
+            )
+        else:
+            self.num_streams = int(num_streams)
         if self.num_threads < 1:
             raise ValueError(f"num_threads must be positive, got {self.num_threads}")
         if self.num_streams < 1:
@@ -136,6 +188,9 @@ class OpenVINODetector:
             self.letterbox_embedded = bool(letterbox_embedded)
 
         self.class_names: List[str] = list(self.meta.get("class_names", []))
+        self.allowed_class_ids: Optional[np.ndarray] = resolve_class_filter(
+            allowed_classes, self.class_names
+        )
 
         compile_cfg: Dict[str, Any] = {}
         if self.device.upper().startswith("CPU"):
@@ -206,8 +261,9 @@ class OpenVINODetector:
         geom: Dict[str, Any],
         conf_threshold: Optional[float] = None,
         iou_threshold: Optional[float] = None,
+        allowed_classes: Optional[Sequence[Union[int, str]]] = None,
     ) -> sv.Detections:
-        """Apply confidence thresholding, class-aware cv2.dnn.NMSBoxes, and rescale boxes to original pixels."""
+        """Apply early class filtering, confidence thresholding, class-aware NMS, and box unscaling."""
         conf_th = self.conf_threshold if conf_threshold is None else float(conf_threshold)
         iou_th = self.iou_threshold if iou_threshold is None else float(iou_threshold)
 
@@ -217,14 +273,29 @@ class OpenVINODetector:
         if b_boxes.size == 0 or b_scores.size == 0:
             return sv.Detections.empty()
 
-        # Vectorized multi-label confidence filtering across [N, C]
-        eligible_anchor_idx = np.flatnonzero(np.max(b_scores, axis=1) >= conf_th)
+        active_ids = (
+            resolve_class_filter(allowed_classes, self.class_names)
+            if allowed_classes is not None
+            else self.allowed_class_ids
+        )
+        if active_ids is not None:
+            valid_ids = active_ids[(active_ids >= 0) & (active_ids < b_scores.shape[1])]
+            if valid_ids.size == 0:
+                return sv.Detections.empty()
+            scores_view = b_scores[:, valid_ids]
+        else:
+            valid_ids = None
+            scores_view = b_scores
+
+        # Vectorized multi-label confidence filtering across [N, C_active] before NMS
+        eligible_anchor_idx = np.flatnonzero(np.max(scores_view, axis=1) >= conf_th)
         if eligible_anchor_idx.size == 0:
             return sv.Detections.empty()
-        local_anchor_idx, cls_idx = np.where(b_scores[eligible_anchor_idx] >= conf_th)
+        local_anchor_idx, local_cls_idx = np.where(scores_view[eligible_anchor_idx] >= conf_th)
         anchor_idx = eligible_anchor_idx[local_anchor_idx]
         if anchor_idx.size == 0:
             return sv.Detections.empty()
+        cls_idx = valid_ids[local_cls_idx] if valid_ids is not None else local_cls_idx
 
         cand_scores = b_scores[anchor_idx, cls_idx].astype(np.float32)
         cand_boxes = b_boxes[anchor_idx].astype(np.float32)

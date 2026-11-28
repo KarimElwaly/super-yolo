@@ -25,7 +25,7 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from inference.detector_ov import letterbox_bgr
-from yolo.model.module import RepConv
+from yolo.model.module import MultiheadDetection, RepConv
 from yolo.model.yolo import YOLO, create_model
 from yolo.utils.bounding_box_utils import generate_anchors
 
@@ -113,8 +113,12 @@ def _load_yolo_for_export(
     model_arg: str,
     weights_arg: Optional[str],
     class_num: int,
+    class_neck: Optional[int] = None,
 ) -> Tuple[YOLO, Any, str]:
     model_cfg = _resolve_model_cfg(model_arg)
+    if class_neck is not None:
+        OmegaConf.set_struct(model_cfg, False)
+        model_cfg.class_neck = int(class_neck)
     weight_source = "random_init"
 
     if weights_arg and weights_arg.lower() not in {"none", "false", "null"}:
@@ -128,6 +132,14 @@ def _load_yolo_for_export(
             ckpt = torch.load(wpath, map_location="cpu", weights_only=False)
             if isinstance(ckpt, dict) and "pruned_model" in ckpt:
                 model = ckpt["pruned_model"]
+                sd = ckpt.get("state_dict")
+                if isinstance(sd, dict) and sd:
+                    if any(k.startswith("ema.model.") for k in sd):
+                        mapped = {k[len("ema.") :]: v for k, v in sd.items() if k.startswith("ema.model.")}
+                        model.load_state_dict(mapped, strict=True)
+                    elif any(k.startswith("model.model.") for k in sd):
+                        mapped = {k[len("model.") :]: v for k, v in sd.items() if k.startswith("model.model.")}
+                        model.load_state_dict(mapped, strict=True)
                 weight_source = str(wpath)
             else:
                 model = create_model(model_cfg, weight_path=wpath, class_num=class_num, partial_load=False)
@@ -190,6 +202,102 @@ def _fuse_reparameterizable_blocks(model: nn.Module) -> int:
     for block in blocks:
         block.switch_to_deploy()
     return len(blocks)
+
+
+def parse_class_index_spec(spec: str) -> List[int]:
+    """Parse a comma-separated list of integer indices and inclusive ranges (e.g. '0-13,67')."""
+    indices: List[int] = []
+    seen: Set[int] = set()
+    for part in str(spec).split(","):
+        token = part.strip()
+        if not token:
+            continue
+        if "-" in token:
+            lo_s, hi_s = token.split("-", 1)
+            lo, hi = int(lo_s.strip()), int(hi_s.strip())
+            if hi < lo:
+                raise ValueError(f"Invalid descending range '{token}' in class index spec")
+            items = range(lo, hi + 1)
+        else:
+            items = [int(token)]
+        for idx in items:
+            if idx in seen:
+                raise ValueError(f"Duplicate class index {idx} in spec '{spec}'")
+            seen.add(idx)
+            indices.append(idx)
+    if not indices:
+        raise ValueError(f"No class indices parsed from '{spec}'")
+    return indices
+
+
+def _parse_keep_class_indices(
+    keep_indices_arg: Optional[str],
+    slice_classes_arg: Optional[str],
+    class_names: Sequence[str],
+) -> Optional[List[int]]:
+    if keep_indices_arg and slice_classes_arg:
+        raise ValueError("Provide either --keep-class-indices or --slice-classes, not both.")
+    if keep_indices_arg:
+        return parse_class_index_spec(keep_indices_arg)
+    if slice_classes_arg:
+        name_to_idx = {str(n).strip().lower(): i for i, n in enumerate(class_names)}
+        indices: List[int] = []
+        seen: Set[int] = set()
+        for raw in slice_classes_arg.split(","):
+            cname = raw.strip()
+            if not cname:
+                continue
+            if cname.lower() not in name_to_idx:
+                raise ValueError(f"Slice class '{cname}' not found in model class_names: {list(class_names)}")
+            idx = name_to_idx[cname.lower()]
+            if idx in seen:
+                raise ValueError(f"Duplicate slice class '{cname}'")
+            seen.add(idx)
+            indices.append(idx)
+        if not indices:
+            raise ValueError("No classes parsed from --slice-classes")
+        return indices
+    return None
+
+
+def slice_detection_head_classes(yolo_model: YOLO, keep_indices: Sequence[int]) -> int:
+    """Slice final class_conv 1x1 outputs across MultiheadDetection layers to `keep_indices`."""
+    num_src = int(yolo_model.num_classes)
+    keep_list = [int(i) for i in keep_indices]
+    if any(i < 0 or i >= num_src for i in keep_list):
+        raise ValueError(f"Class indices {keep_list} out of bounds for num_classes={num_src}")
+
+    idx_tensor = torch.tensor(keep_list, dtype=torch.long)
+    sliced_heads = 0
+    for layer in yolo_model.model:
+        if not isinstance(layer, MultiheadDetection):
+            continue
+        for head in layer.heads:
+            old_conv = head.class_conv[2]
+            if not isinstance(old_conv, nn.Conv2d):
+                raise TypeError(f"Expected nn.Conv2d at class_conv[2], got {type(old_conv)}")
+            new_conv = nn.Conv2d(
+                in_channels=old_conv.in_channels,
+                out_channels=len(keep_list),
+                kernel_size=old_conv.kernel_size,
+                stride=old_conv.stride,
+                padding=old_conv.padding,
+                dilation=old_conv.dilation,
+                groups=old_conv.groups,
+                bias=(old_conv.bias is not None),
+                device=old_conv.weight.device,
+                dtype=old_conv.weight.dtype,
+            )
+            with torch.no_grad():
+                new_conv.weight.copy_(old_conv.weight[idx_tensor])
+                if old_conv.bias is not None:
+                    new_conv.bias.copy_(old_conv.bias[idx_tensor])
+            head.class_conv[2] = new_conv
+            head.num_classes = len(keep_list)
+            sliced_heads += 1
+
+    yolo_model.num_classes = len(keep_list)
+    return sliced_heads
 
 
 def _collect_protected_head_ops(ov_model: ov.Model) -> List[str]:
@@ -294,6 +402,9 @@ def export_pipeline(
     dataset_arg: Optional[str] = None,
     class_num_arg: Optional[int] = None,
     class_names_arg: Optional[str] = None,
+    class_neck_arg: Optional[int] = None,
+    keep_class_indices_arg: Optional[str] = None,
+    slice_classes_arg: Optional[str] = None,
     image_size: Tuple[int, int] = (640, 640),
     opset: int = 17,
     simplify: bool = True,
@@ -311,18 +422,36 @@ def export_pipeline(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     ckpt_class_num = None
+    ckpt_class_neck = None
+    ckpt_class_names: Optional[List[str]] = None
     if weights_arg and weights_arg.lower() not in {"none", "false", "null", "true", "auto"}:
         wp = Path(weights_arg)
         if wp.is_file():
             raw_ckpt = torch.load(wp, map_location="cpu", weights_only=False)
-            if isinstance(raw_ckpt, dict) and "class_num" in raw_ckpt:
-                ckpt_class_num = int(raw_ckpt["class_num"])
+            if isinstance(raw_ckpt, dict):
+                if "class_num" in raw_ckpt:
+                    ckpt_class_num = int(raw_ckpt["class_num"])
+                if "class_neck" in raw_ckpt and raw_ckpt["class_neck"] is not None:
+                    ckpt_class_neck = int(raw_ckpt["class_neck"])
+                if "class_names" in raw_ckpt and isinstance(raw_ckpt["class_names"], (list, tuple)):
+                    ckpt_class_names = [str(x) for x in raw_ckpt["class_names"]]
 
+    eff_class_neck = class_neck_arg if class_neck_arg is not None else ckpt_class_neck
     class_num, class_names = _resolve_class_info(dataset_arg, class_num_arg, class_names_arg, ckpt_class_num)
-    yolo_model, model_cfg, weight_source = _load_yolo_for_export(model_arg, weights_arg, class_num)
+    if ckpt_class_names and not dataset_arg and not class_names_arg and len(ckpt_class_names) == class_num:
+        class_names = ckpt_class_names
+    yolo_model, model_cfg, weight_source = _load_yolo_for_export(
+        model_arg, weights_arg, class_num, class_neck=eff_class_neck
+    )
 
     strip_stats = yolo_model.strip_auxiliary_branches()
     fused_repconv_count = _fuse_reparameterizable_blocks(yolo_model)
+    keep_class_indices = _parse_keep_class_indices(keep_class_indices_arg, slice_classes_arg, class_names)
+    sliced_heads_count = 0
+    if keep_class_indices is not None:
+        sliced_heads_count = slice_detection_head_classes(yolo_model, keep_class_indices)
+        class_names = [class_names[i] if i < len(class_names) else f"class_{i}" for i in keep_class_indices]
+        class_num = len(keep_class_indices)
     strides = _infer_strides(yolo_model, model_cfg, image_size)
     wrapper = ExportYOLOWrapper(yolo_model, image_size=image_size, strides=strides).eval()
 
@@ -446,6 +575,8 @@ def export_pipeline(
         "fast_bias_correction": False if int8 else None,
         "class_num": class_num,
         "class_names": class_names,
+        "sliced_from_class_indices": keep_class_indices,
+        "sliced_heads_count": sliced_heads_count,
         "source_weights": weight_source,
         "onnx_path": onnx_path.name,
         "stripped_aux": strip_stats,
@@ -489,6 +620,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--dataset", default=None, help="Hydra dataset name or YAML path for class names/count.")
     parser.add_argument("--class-num", type=int, default=None, help="Override number of classes.")
     parser.add_argument("--class-names", default=None, help="Comma-separated class names or YAML/JSON path.")
+    parser.add_argument("--class-neck", type=int, default=None, help="Override Detection class_conv neck channels.")
+    parser.add_argument("--keep-class-indices", default=None, help="Slice final class_conv to output indices (e.g. '0-13,67').")
+    parser.add_argument("--slice-classes", default=None, help="Slice final class_conv to comma-separated class names.")
     parser.add_argument("--imgsz", default="640", help="Input size W or W,H (default: 640).")
     parser.add_argument("--opset", type=int, default=17, help="ONNX opset version (default: 17).")
     parser.add_argument("--no-simplify", action="store_true", help="Disable onnxsim graph simplification.")
@@ -510,6 +644,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         dataset_arg=args.dataset,
         class_num_arg=args.class_num,
         class_names_arg=args.class_names,
+        class_neck_arg=args.class_neck,
+        keep_class_indices_arg=args.keep_class_indices,
+        slice_classes_arg=args.slice_classes,
         image_size=_parse_imgsz(args.imgsz),
         opset=args.opset,
         simplify=not args.no_simplify,

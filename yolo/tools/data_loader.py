@@ -2,7 +2,7 @@ from pathlib import Path
 from queue import Empty, Queue
 from statistics import mean
 from threading import Event, Thread
-from typing import Generator, List, Tuple, Union
+from typing import Generator, List, Optional, Tuple, Union
 
 import numpy as np
 import torch
@@ -99,6 +99,7 @@ class YoloDataset(Dataset):
 
         data = []
         valid_inputs = 0
+        empty_inputs = 0
         for idx, image_name in enumerate(track(images_list, description="Filtering data")):
             if not adjust_path and not image_name.lower().endswith((".jpg", ".jpeg", ".png")):
                 continue
@@ -128,12 +129,14 @@ class YoloDataset(Dataset):
             else:
                 width, height = 0, 1
             data.append((img_path, labels, width / height))
-            if len(image_seg_annotations) != 0:
+            if len(labels) != 0:
                 valid_inputs += 1
+            else:
+                empty_inputs += 1
 
         data = sorted(data, key=lambda x: x[2], reverse=True)
 
-        logger.info(f"Recorded {valid_inputs}/{len(images_list)} valid inputs")
+        logger.info(f"Recorded {valid_inputs}/{len(images_list)} labeled inputs ({empty_inputs} negative/empty)")
         return data
 
     def load_valid_labels(self, label_path: str, seg_data_one_img: list) -> Union[Tensor, None]:
@@ -160,7 +163,6 @@ class YoloDataset(Dataset):
         if bboxes:
             return torch.stack(bboxes)
         else:
-            logger.warning(f"No valid BBox in {label_path}")
             return torch.zeros((0, 5))
 
     def get_data(self, idx):
@@ -228,7 +230,12 @@ def collate_fn(batch: List[Tuple[Tensor, Tensor]]) -> Tuple[Tensor, List[Tensor]
     return batch_size, batch_images, batch_targets, batch_reverse, batch_path
 
 
-def create_dataloader(data_cfg: DataConfig, dataset_cfg: DatasetConfig, task: str = "train"):
+def create_dataloader(
+    data_cfg: DataConfig,
+    dataset_cfg: DatasetConfig,
+    task: str = "train",
+    persistent_workers: Optional[bool] = None,
+):
     if task == "inference":
         return StreamDataLoader(data_cfg)
 
@@ -236,12 +243,20 @@ def create_dataloader(data_cfg: DataConfig, dataset_cfg: DatasetConfig, task: st
         prepare_dataset(dataset_cfg, task)
     dataset = YoloDataset(data_cfg, dataset_cfg, task)
 
+    num_workers = int(data_cfg.cpu_num)
+    if persistent_workers is None:
+        use_persistent = num_workers > 0 and task != "train"
+    else:
+        use_persistent = bool(persistent_workers) and num_workers > 0
+
     return DataLoader(
         dataset,
         batch_size=data_cfg.batch_size,
-        num_workers=data_cfg.cpu_num,
+        shuffle=bool(getattr(data_cfg, "shuffle", False)),
+        num_workers=num_workers,
         pin_memory=data_cfg.pin_memory,
         collate_fn=collate_fn,
+        persistent_workers=use_persistent,
     )
 
 

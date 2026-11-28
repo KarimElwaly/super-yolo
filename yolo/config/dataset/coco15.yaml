@@ -1,0 +1,7 @@
+path: data/coco15
+train: train2017
+validation: val2017
+class_num: 15
+class_list: [person, bicycle, car, motorcycle, airplane, bus, train, truck, boat,
+  traffic light, fire hydrant, stop sign, parking meter, bench, cell phone]
+auto_download: null

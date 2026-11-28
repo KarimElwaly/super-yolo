@@ -1,8 +1,9 @@
+import json
 import os
 from copy import deepcopy
 from math import exp
 from pathlib import Path
-from typing import List, Optional, Type, Union
+from typing import List, Optional, Sequence, Type, Union
 
 import torch
 import torch.distributed as dist
@@ -70,6 +71,8 @@ class EMA(Callback):
         self.batch_step_counter += 1
         if self.batch_step_counter % trainer.accumulate_grad_batches:
             return
+        if self.ema_state_dict is None:
+            self.ema_state_dict = deepcopy(pl_module.model.state_dict())
         self.step += 1
         decay_factor = self.decay * (1 - exp(-self.step / self.tau))
         for key, param in pl_module.model.state_dict().items():
@@ -156,7 +159,7 @@ def create_optimizer(
     optimizer_class.next_epoch = next_epoch
 
     optimizer = optimizer_class(model_parameters, **optim_cfg.args)
-    optimizer.max_lr = [0.1, 0, 0]
+    optimizer.max_lr = [10 * float(optim_cfg.args.lr), 0, 0]
     return optimizer
 
 
@@ -248,11 +251,54 @@ def collect_prediction(predict_json: List, local_rank: int) -> List:
     return predict_json
 
 
-def predicts_to_json(img_paths, predicts, rev_tensor):
+def build_idx_to_id(
+    dataset_cfg: Optional[object] = None,
+    ann_path: Optional[Union[str, Path]] = None,
+) -> List[int]:
+    """Build contiguous model class index -> COCO/dataset category ID mapping."""
+    if ann_path is not None:
+        ann_file = Path(ann_path)
+        if ann_file.is_file():
+            raw = json.loads(ann_file.read_text(encoding="utf-8"))
+            cats = sorted(raw.get("categories", []), key=lambda c: int(c["id"]))
+            if cats:
+                return [int(c["id"]) for c in cats]
+
+    if dataset_cfg is not None:
+        explicit = getattr(dataset_cfg, "idx_to_id", None)
+        if explicit:
+            return [int(x) for x in explicit]
+
+        ds_root = getattr(dataset_cfg, "path", None)
+        if ds_root:
+            root_path = Path(str(ds_root))
+            for split_key in ("validation", "train"):
+                split_name = getattr(dataset_cfg, split_key, None)
+                if split_name:
+                    cand = root_path / "annotations" / f"instances_{split_name}.json"
+                    if cand.is_file():
+                        return build_idx_to_id(ann_path=cand)
+
+        class_num = getattr(dataset_cfg, "class_num", None)
+        if class_num is not None:
+            cnum = int(class_num)
+            if cnum == len(IDX_TO_ID):
+                return list(IDX_TO_ID)
+            return list(range(cnum))
+
+    return list(IDX_TO_ID)
+
+
+def predicts_to_json(
+    img_paths,
+    predicts,
+    rev_tensor,
+    idx_to_id: Optional[Sequence[int]] = None,
+):
     """
-    TODO: function document
-    turn a batch of imagepath and predicts(n x 6 for each image) to a List of diction(Detection output)
+    Convert a batch of image paths and predictions (N x 6 per image) to COCO detection dicts.
     """
+    id_map = list(idx_to_id) if idx_to_id is not None else IDX_TO_ID
     batch_json = []
     for img_path, bboxes, box_reverse in zip(img_paths, predicts, rev_tensor):
         scale, shift = box_reverse.split([1, 4])
@@ -260,9 +306,11 @@ def predicts_to_json(img_paths, predicts, rev_tensor):
         bboxes[:, 1:5] = (bboxes[:, 1:5] - shift[None]) / scale[None]
         bboxes[:, 1:5] = transform_bbox(bboxes[:, 1:5], "xyxy -> xywh")
         for cls, *pos, conf in bboxes:
+            cls_idx = int(cls)
+            cat_id = id_map[cls_idx] if 0 <= cls_idx < len(id_map) else cls_idx
             bbox = {
                 "image_id": int(Path(img_path).stem),
-                "category_id": IDX_TO_ID[int(cls)],
+                "category_id": int(cat_id),
                 "bbox": [float(p) for p in pos],
                 "score": float(conf),
             }

@@ -20,7 +20,7 @@ project_root = Path(__file__).resolve().parent.parent
 if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
-from inference.detector_ov import OpenVINODetector
+from inference.detector_ov import OpenVINODetector, default_throughput_streams
 
 
 def _bbox_iou_matrix(boxes_a: np.ndarray, boxes_b: np.ndarray) -> np.ndarray:
@@ -268,35 +268,12 @@ class _OrderedAsyncInference:
         self.queue.wait_all()
 
 
-def _resolve_class_filter(
-    target_classes: Optional[List[str]],
-    class_names: List[str],
-) -> Optional[set[int]]:
-    """Resolve CLI class names/IDs into a set of integer class IDs, or None for all classes."""
-    if not target_classes:
-        return None
-    name_to_id = {name.strip().lower(): idx for idx, name in enumerate(class_names)}
-    resolved: set[int] = set()
-    for raw in target_classes:
-        for token in str(raw).split(","):
-            item = token.strip()
-            if not item:
-                continue
-            if item.lstrip("-").isdigit():
-                resolved.add(int(item))
-            elif item.lower() in name_to_id:
-                resolved.add(name_to_id[item.lower()])
-            else:
-                raise ValueError(f"Unknown class '{item}'. Available: {class_names}")
-    return resolved or None
-
-
 def run_stream_pipeline(
     *,
     model_xml: Path,
     source: str,
     num_threads: int = 4,
-    async_requests: int = 4,
+    async_requests: Optional[int] = None,
     conf_threshold: float = 0.25,
     iou_threshold: float = 0.45,
     detect_every_n: int = 1,
@@ -307,18 +284,24 @@ def run_stream_pipeline(
     target_classes: Optional[List[str]] = None,
     show_zones: bool = True,
     use_tracker: bool = True,
+    device: str = "CPU",
 ) -> Dict[str, Any]:
-    if async_requests < 1:
-        raise ValueError(f"async_requests must be positive, got {async_requests}")
+    if async_requests is None or int(async_requests) <= 0:
+        eff_async_requests = default_throughput_streams()
+        eff_hint = "THROUGHPUT"
+    else:
+        eff_async_requests = int(async_requests)
+        eff_hint = "THROUGHPUT" if eff_async_requests > 1 else "LATENCY"
     detector = OpenVINODetector(
         model_xml_path=model_xml,
         num_threads=num_threads,
-        num_streams=async_requests,
-        performance_hint="THROUGHPUT" if async_requests > 1 else "LATENCY",
+        num_streams=eff_async_requests,
+        performance_hint=eff_hint,
         conf_threshold=conf_threshold,
         iou_threshold=iou_threshold,
+        device=device,
+        allowed_classes=target_classes,
     )
-    allowed_ids = _resolve_class_filter(target_classes, detector.class_names)
     tracker = create_tracker(conf_threshold=conf_threshold) if use_tracker else None
 
     grabber = ThreadedFrameGrabber(source, drop_stale=drop_stale)
@@ -335,10 +318,11 @@ def run_stream_pipeline(
     )
     poly_zone = sv.PolygonZone(polygon=polygon) if show_zones else None
 
-    box_annotator = sv.BoxAnnotator()
-    label_annotator = sv.LabelAnnotator()
-    line_annotator = sv.LineZoneAnnotator() if show_zones else None
-    poly_annotator = sv.PolygonZoneAnnotator(zone=poly_zone) if poly_zone is not None else None
+    render_annotated = (output_video is not None) or bool(display)
+    box_annotator = sv.BoxAnnotator() if render_annotated else None
+    label_annotator = sv.LabelAnnotator() if render_annotated else None
+    line_annotator = sv.LineZoneAnnotator() if (render_annotated and show_zones) else None
+    poly_annotator = sv.PolygonZoneAnnotator(zone=poly_zone) if (render_annotated and poly_zone is not None) else None
 
     writer = None
     if output_video is not None:
@@ -348,7 +332,7 @@ def run_stream_pipeline(
     frame_idx = 0
     next_async_frame_idx = 0
     pending_frames: List[Tuple[np.ndarray, bool]] = []
-    async_inference = _OrderedAsyncInference(detector, async_requests) if async_requests > 1 else None
+    async_inference = _OrderedAsyncInference(detector, eff_async_requests) if eff_async_requests > 1 else None
     total_detections = 0
     unique_track_ids: set[int] = set()
     last_detections = sv.Detections.empty()
@@ -360,9 +344,6 @@ def run_stream_pipeline(
     def process_frame(frame: np.ndarray, raw_dets: Optional[sv.Detections]) -> None:
         nonlocal last_detections, total_detections, stop_requested
         if raw_dets is not None:
-            if allowed_ids is not None and len(raw_dets) > 0 and raw_dets.class_id is not None:
-                keep = np.isin(raw_dets.class_id, sorted(allowed_ids))
-                raw_dets = raw_dets[keep]
             last_detections = tracker.update_with_detections(raw_dets) if tracker is not None else raw_dets
             total_detections += len(raw_dets)
             if last_detections.tracker_id is not None:
@@ -372,6 +353,9 @@ def run_stream_pipeline(
             line_zone.trigger(last_detections)
         if poly_zone is not None:
             poly_zone.trigger(last_detections)
+
+        if not render_annotated:
+            return
 
         annotated = box_annotator.annotate(scene=frame.copy(), detections=last_detections)
         labels = [
@@ -406,7 +390,7 @@ def run_stream_pipeline(
             if async_inference is None:
                 process_frame(frame, detector.detect(frame) if should_detect else None)
             else:
-                if len(pending_frames) >= async_requests:
+                if len(pending_frames) >= eff_async_requests:
                     old_frame, old_detect = pending_frames.pop(0)
                     old_result = async_inference.take(next_async_frame_idx) if old_detect else None
                     if old_detect:
@@ -457,7 +441,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--model-xml", type=Path, required=True, help="Path to exported OpenVINO .xml IR model.")
     parser.add_argument("--source", required=True, help="Video file path, RTSP URL, or webcam index (e.g. 0).")
     parser.add_argument("--threads", type=int, default=4, help="OpenVINO CPU inference threads (default: 4).")
-    parser.add_argument("--async-requests", type=int, default=4, help="Maximum concurrent inference requests (default: 4; use 1 for sequential inference).")
+    parser.add_argument("--async-requests", type=int, default=0, help="Concurrent OpenVINO requests (default: 0 = auto min(4, physical P-cores); 1 = sequential latency mode).")
+    parser.add_argument("--device", default="CPU", help="OpenVINO device (default: CPU).")
     parser.add_argument("--conf", type=float, default=0.25, help="Confidence threshold (default: 0.25).")
     parser.add_argument("--iou", type=float, default=0.45, help="NMS IoU threshold (default: 0.45).")
     parser.add_argument("--classes", nargs="+", default=None, help="Filter detections by class ID(s) or name(s), e.g. --classes 0 or --classes Person.")
@@ -488,6 +473,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         target_classes=args.classes,
         show_zones=not args.no_zones,
         use_tracker=not args.no_track,
+        device=args.device,
     )
     print(f"[OK] Stream summary: {summary}")
     return 0

@@ -1,3 +1,4 @@
+import copy
 from math import ceil
 from pathlib import Path
 import random
@@ -17,9 +18,27 @@ from yolo.utils.logger import logger
 from yolo.utils.model_utils import PostProcess, create_optimizer, create_scheduler
 
 
+def _load_weights_into_yolo(model: torch.nn.Module, ckpt: dict) -> None:
+    """Load EMA (preferred) or raw YOLO weights from a Lightning/PyTorch checkpoint dict."""
+    sd = ckpt.get("state_dict")
+    if not isinstance(sd, dict) or not sd:
+        return
+    if any(k.startswith("ema.model.") for k in sd):
+        mapped = {k[len("ema.") :]: v for k, v in sd.items() if k.startswith("ema.model.")}
+    elif any(k.startswith("model.model.") for k in sd):
+        mapped = {k[len("model.") :]: v for k, v in sd.items() if k.startswith("model.model.")}
+    elif any(k.startswith("model.") for k in sd):
+        mapped = {k: v for k, v in sd.items() if k.startswith("model.")}
+    else:
+        mapped = {f"model.{k}": v for k, v in sd.items()}
+    if mapped:
+        model.load_state_dict(mapped, strict=True)
+
+
 class BaseModel(LightningModule):
     def __init__(self, cfg: Config):
         super().__init__()
+        self._is_pruned_arch = False
         partial_weights = getattr(cfg, "partial_weights", None)
         partial_load = bool(getattr(cfg, "partial_load", False))
         weight_path = partial_weights if partial_weights else cfg.weight
@@ -27,6 +46,8 @@ class BaseModel(LightningModule):
             ckpt = torch.load(Path(weight_path), map_location="cpu", weights_only=False)
             if isinstance(ckpt, dict) and "pruned_model" in ckpt:
                 self.model = ckpt["pruned_model"]
+                _load_weights_into_yolo(self.model, ckpt)
+                self._is_pruned_arch = True
                 logger.info(f":scissors: Loaded standalone pruned model from {weight_path}")
                 return
         self.model = create_model(
@@ -65,15 +86,24 @@ class ValidateModel(BaseModel):
     def validation_step(self, batch, batch_idx):
         batch_size, images, targets, rev_tensor, img_paths = batch
         H, W = images.shape[2:]
-        predicts = self.post_process(self.ema(images), image_size=[W, H])
-        mAP = self.metric(
-            [to_metrics_format(predict) for predict in predicts], [to_metrics_format(target) for target in targets]
+        with torch.amp.autocast(device_type=images.device.type, enabled=False):
+            predicts = self.post_process(self.ema(images.float()), image_size=[W, H])
+        self.metric.update(
+            [to_metrics_format(predict) for predict in predicts],
+            [to_metrics_format(target) for target in targets],
         )
-        return predicts, mAP
+        return predicts, None
 
     def on_validation_epoch_end(self):
         epoch_metrics = self.metric.compute()
         del epoch_metrics["classes"]
+        if self.trainer is None or self.trainer.is_global_zero:
+            logger.info(
+                f"[Val ep={self.current_epoch:02d}] AP@0.5:0.95={float(epoch_metrics['map'])*100:.2f}%, "
+                f"AP@0.5={float(epoch_metrics['map_50'])*100:.2f}%, "
+                f"AP_small={float(epoch_metrics['map_small'])*100:.2f}%, "
+                f"AR100={float(epoch_metrics['mar_100'])*100:.2f}%"
+            )
         self.log_dict(epoch_metrics, prog_bar=True, sync_dist=True, rank_zero_only=True)
         self.log_dict(
             {"PyCOCO/AP @ .5:.95": epoch_metrics["map"], "PyCOCO/AP @ .5": epoch_metrics["map_50"]},
@@ -87,7 +117,26 @@ class TrainModel(ValidateModel):
     def __init__(self, cfg: Config):
         super().__init__(cfg)
         self.cfg = cfg
-        self.train_loader = create_dataloader(self.cfg.task.data, self.cfg.dataset, self.cfg.task.task)
+        self.model.train()
+        for param in self.model.parameters():
+            param.requires_grad_(True)
+        self._freeze_layers = int(getattr(self.cfg.task, "freeze_layers", 0) or 0)
+        if self._freeze_layers > 0:
+            for idx in range(min(self._freeze_layers, len(self.model.model))):
+                self.model.model[idx].eval()
+                for param in self.model.model[idx].parameters():
+                    param.requires_grad_(False)
+            logger.info(f":snowflake: Froze first {self._freeze_layers} backbone layer(s) during training")
+        use_persistent_train = (
+            int(getattr(self.cfg.task, "close_mosaic", 0) or 0) <= 0
+            and not bool(getattr(self.cfg.task, "multi_scale", False))
+        )
+        self.train_loader = create_dataloader(
+            self.cfg.task.data,
+            self.cfg.dataset,
+            self.cfg.task.task,
+            persistent_workers=use_persistent_train,
+        )
         self._mosaic_closed = False
 
         distill_cfg = getattr(self.cfg.task, "distill", None)
@@ -133,10 +182,14 @@ class TrainModel(ValidateModel):
             composer = getattr(dataset, "transform", None)
             if composer is not None and hasattr(composer, "transforms"):
                 for t in composer.transforms:
-                    if t.__class__.__name__ in {"Mosaic", "MixUp"} and hasattr(t, "prob"):
+                    if t.__class__.__name__ in {"Mosaic", "MixUp", "RandomCrop"} and hasattr(t, "prob"):
                         t.prob = 0.0
                 self._mosaic_closed = True
-                logger.info(f":broom: Closed Mosaic/MixUp augmentations at epoch {self.current_epoch}")
+                logger.info(f":broom: Closed Mosaic/MixUp/RandomCrop augmentations at epoch {self.current_epoch}")
+
+        if self._freeze_layers > 0:
+            for idx in range(min(self._freeze_layers, len(self.model.model))):
+                self.model.model[idx].eval()
 
         active_size = list(self.cfg.image_size)
         if getattr(self.cfg.task, "multi_scale", False):
@@ -160,9 +213,19 @@ class TrainModel(ValidateModel):
         if self.kd_loss is not None:
             self.kd_loss.begin_capture()
         predicts = self(images)
-        aux_predicts = self.vec2box(predicts["AUX"]) if "AUX" in predicts else None
-        main_predicts = self.vec2box(predicts["Main"])
-        loss, loss_item = self.loss_fn(aux_predicts, main_predicts, targets)
+        with torch.amp.autocast(device_type=images.device.type, enabled=False):
+            aux_raw = (
+                [[t.float() for t in h] if isinstance(h, (tuple, list)) else h.float() for h in predicts["AUX"]]
+                if "AUX" in predicts
+                else None
+            )
+            main_raw = [
+                [t.float() for t in h] if isinstance(h, (tuple, list)) else h.float()
+                for h in predicts["Main"]
+            ]
+            aux_predicts = self.vec2box(aux_raw) if aux_raw is not None else None
+            main_predicts = self.vec2box(main_raw)
+            loss, loss_item = self.loss_fn(aux_predicts, main_predicts, targets.float())
         if self.kd_loss is not None:
             kd_loss, kd_metrics = self.kd_loss(images, predicts)
             loss = loss + kd_loss
@@ -182,6 +245,18 @@ class TrainModel(ValidateModel):
             checkpoint["state_dict"] = {
                 k: v for k, v in checkpoint["state_dict"].items() if not k.startswith("kd_loss.")
             }
+        if getattr(self, "_is_pruned_arch", False):
+            arch_copy = copy.deepcopy(self.model).cpu().eval()
+            for mod in arch_copy.modules():
+                mod._forward_hooks.clear()
+                mod._forward_hooks_with_kwargs.clear()
+                mod._forward_pre_hooks.clear()
+                mod._backward_hooks.clear()
+            checkpoint["pruned_model"] = arch_copy
+            checkpoint["class_num"] = int(self.cfg.dataset.class_num)
+            class_neck = getattr(self.cfg.model, "class_neck", None)
+            if class_neck is not None:
+                checkpoint["class_neck"] = int(class_neck)
 
     def configure_optimizers(self):
         extra_params = list(self.kd_loss.adapters.parameters()) if self.kd_loss is not None else None

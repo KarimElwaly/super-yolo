@@ -30,6 +30,7 @@ class ModelConfig:
     anchor: AnchorConfig
     model: Dict[str, BlockConfig]
     activation: Optional[str] = None
+    class_neck: Optional[int] = None
 
 
 @dataclass
@@ -49,6 +50,7 @@ class DatasetConfig:
     class_num: int
     class_list: List[str]
     auto_download: Optional[DownloadOptions]
+    idx_to_id: Optional[List[int]] = None
 
 
 @dataclass
@@ -153,6 +155,7 @@ class TrainConfig:
     close_mosaic: int = 0
     multi_scale: bool = False
     multi_scale_range: Optional[List[float]] = None
+    val_interval: int = 1
 
 
 @dataclass

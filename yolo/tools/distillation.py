@@ -64,6 +64,42 @@ def build_teacher_model(
     return create_model(teacher_cfg, weight_path=weight_arg, class_num=class_num, partial_load=False)
 
 
+def _measure_tagged_channels(
+    model: YOLO,
+    tagged_layers: Dict[str, Tuple[nn.Module, int]],
+) -> Dict[str, int]:
+    """Measure true runtime output channels for tagged layers (accurate after structural pruning)."""
+    if not tagged_layers:
+        return {}
+    channels: Dict[str, int] = {}
+    handles: List[torch.utils.hooks.RemovableHandle] = []
+    for tag, (layer, fallback_c) in tagged_layers.items():
+        channels[tag] = fallback_c
+
+        def _cap(_m, _inp, out, _tag=tag):
+            if isinstance(out, torch.Tensor) and out.ndim >= 2:
+                channels[_tag] = int(out.shape[1])
+
+        handles.append(layer.register_forward_hook(_cap))
+
+    was_training = model.training
+    try:
+        param = next(model.parameters(), None)
+        device = param.device if param is not None else torch.device("cpu")
+        dtype = param.dtype if param is not None and param.is_floating_point() else torch.float32
+        model.eval()
+        with torch.no_grad():
+            model(torch.zeros(1, 3, 64, 64, device=device, dtype=dtype))
+    except Exception:
+        # Keep config-declared fallback channels if a synthetic shape cannot traverse custom modules.
+        pass
+    finally:
+        for h in handles:
+            h.remove()
+        model.train(was_training)
+    return channels
+
+
 class KnowledgeDistillationLoss(nn.Module):
     """Computes multi-scale neck feature KD + detection-head logit KD without modifying the student graph."""
 
@@ -88,12 +124,14 @@ class KnowledgeDistillationLoss(nn.Module):
         student_layers = _find_tagged_layers(student, tags)
         teacher_layers = _find_tagged_layers(teacher, tags)
         self.matched_tags = [t for t in tags if t in student_layers and t in teacher_layers]
+        student_channels = _measure_tagged_channels(student, {t: student_layers[t] for t in self.matched_tags})
+        teacher_channels = _measure_tagged_channels(teacher, {t: teacher_layers[t] for t in self.matched_tags})
 
         self.teacher_wrapper = FrozenTeacherWrapper(teacher)
         self.adapters = nn.ModuleDict()
         for tag in self.matched_tags:
-            s_c = student_layers[tag][1]
-            t_c = teacher_layers[tag][1]
+            s_c = student_channels[tag]
+            t_c = teacher_channels[tag]
             if s_c == t_c:
                 self.adapters[tag] = nn.Identity()
             else:

@@ -90,10 +90,10 @@ class YOLORichProgressBar(RichProgressBar):
     @rank_zero_only
     def on_train_start(self, trainer, pl_module):
         self._init_progress(trainer)
-        num_epochs = trainer.max_epochs - 1
+        num_epochs = max(1, trainer.max_epochs - 1)
         self.task_epoch = self._add_task(
             total_batches=num_epochs,
-            description=f"[cyan]Start Training {num_epochs} epochs",
+            description=f"[cyan]Start Training {trainer.max_epochs} epochs",
         )
         self.max_result = 0
         self.past_results.clear()
@@ -101,18 +101,27 @@ class YOLORichProgressBar(RichProgressBar):
     @override
     @rank_zero_only
     def on_train_batch_end(self, trainer, pl_module, outputs, batch: Any, batch_idx: int):
+        stride = max(1, getattr(trainer, "log_every_n_steps", 1))
+        is_last = self.total_train_batches and (batch_idx + 1) >= self.total_train_batches
+        if (batch_idx + 1) % stride != 0 and not is_last:
+            return
         self._update(self.train_progress_bar_id, batch_idx + 1)
         self._update_metrics(trainer, pl_module)
         epoch_descript = "[cyan]Train [white]|"
         batch_descript = "[green]Batch [white]|"
         metrics = self.get_metrics(trainer, pl_module)
-        metrics.pop("v_num")
+        metrics.pop("v_num", None)
         for metrics_name, metrics_val in metrics.items():
             if "Loss_step" in metrics_name:
                 epoch_descript += f"{metrics_name.removesuffix('_step').split('/')[1]: ^9}|"
                 batch_descript += f"   {metrics_val:2.2f}  |"
 
-        self.progress.update(self.task_epoch, advance=1 / self.total_train_batches, description=epoch_descript)
+        advance_steps = stride if not is_last else max(1, (batch_idx + 1) % stride or stride)
+        self.progress.update(
+            self.task_epoch,
+            advance=advance_steps / max(1, self.total_train_batches),
+            description=epoch_descript,
+        )
         self.progress.update(self.train_progress_bar_id, description=batch_descript)
         self.refresh()
 
@@ -126,9 +135,11 @@ class YOLORichProgressBar(RichProgressBar):
         elif self.val_progress_bar_id is not None:
             self._update(self.val_progress_bar_id, batch_idx + 1)
             _, mAP = outputs
-            mAP_desc = f" mAP :{mAP['map']*100:6.2f} | mAP50 :{mAP['map_50']*100:6.2f} |"
-            self.progress.update(self.val_progress_bar_id, description=f"[green]Valid [white]|{mAP_desc}")
-        self.refresh()
+            if mAP is not None:
+                mAP_desc = f" mAP :{mAP['map']*100:6.2f} | mAP50 :{mAP['map_50']*100:6.2f} |"
+                self.progress.update(self.val_progress_bar_id, description=f"[green]Valid [white]|{mAP_desc}")
+        if (batch_idx + 1) % 10 == 0 or trainer.sanity_checking:
+            self.refresh()
 
     @override
     @rank_zero_only
@@ -157,7 +168,7 @@ class YOLORichProgressBar(RichProgressBar):
         self.past_results.append((trainer.current_epoch, ap_main))
 
     @override
-    def refresh(self) -> None:
+    def refresh(self, *args, **kwargs) -> None:
         if self.progress:
             self.progress.refresh()
 

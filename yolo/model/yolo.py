@@ -48,6 +48,7 @@ class YOLO(nn.Module):
         self.model: List[YOLOLayer] = nn.ModuleList()
         self.reg_max = getattr(model_cfg.anchor, "reg_max", 16)
         self.default_activation = getattr(model_cfg, "activation", None)
+        self.class_neck = getattr(model_cfg, "class_neck", None)
         self.build_model(model_cfg.model)
 
     def build_model(self, model_arch: Dict[str, List[Dict[str, Dict[str, Dict]]]]):
@@ -81,6 +82,8 @@ class YOLO(nn.Module):
                         layer_args["in_channel"] = output_dim[source]
                     layer_args["num_classes"] = self.num_classes
                     layer_args["reg_max"] = self.reg_max
+                    if arch_name == "detection" and "Detection" in layer_type and self.class_neck is not None:
+                        layer_args["class_neck"] = int(self.class_neck)
 
                 # create layers
                 layer = self.create_layer(layer_type, source, layer_info, arch_section=arch_name, **layer_args)
@@ -254,7 +257,15 @@ class YOLO(nn.Module):
         if isinstance(weights, Path):
             weights = torch.load(weights, map_location=torch.device("cpu"), weights_only=False)
         if "state_dict" in weights:
-            weights = {name.removeprefix("model.model."): key for name, key in weights["state_dict"].items()}
+            sd = weights["state_dict"]
+            if any(name.startswith("ema.model.") for name in sd):
+                weights = {
+                    name.removeprefix("ema.model."): val
+                    for name, val in sd.items()
+                    if name.startswith("ema.model.")
+                }
+            else:
+                weights = {name.removeprefix("model.model."): val for name, val in sd.items()}
         self._maybe_adapt_head_class_neck(weights)
         model_state_dict = self.model.state_dict()
 

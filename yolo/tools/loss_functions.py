@@ -146,7 +146,7 @@ class DualLoss:
                 self.cls_rate * main_cls,
             ]
         loss_dict = {
-            f"Loss/{name}Loss": value.detach().item() for name, value in zip(["Box", "DFL", "BCE"], total_loss)
+            f"Loss/{name}Loss": value.detach() for name, value in zip(["Box", "DFL", "BCE"], total_loss)
         }
         return sum(total_loss), loss_dict
 

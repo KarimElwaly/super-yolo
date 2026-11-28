@@ -51,8 +51,8 @@ class _PruneTraceWrapper(nn.Module):
         return tuple(tensors)
 
 
-def _collect_protected_layers(model: YOLO) -> List[nn.Module]:
-    """Protect detection heads and internal tensor-chunk/split boundaries from pruning."""
+def _collect_protected_layers(model: YOLO, protect_stem_layers: int = 0) -> List[nn.Module]:
+    """Protect detection heads, anchor2vec/DFL, ELAN/RepNCSPELAN chunk producers, ADown, and optional backbone prefix."""
     ignored: List[nn.Module] = []
     seen: Set[int] = set()
 
@@ -64,6 +64,10 @@ def _collect_protected_layers(model: YOLO) -> List[nn.Module]:
             if id(sub) not in seen:
                 ignored.append(sub)
                 seen.add(id(sub))
+
+    if protect_stem_layers > 0:
+        for idx in range(min(int(protect_stem_layers), len(model.model))):
+            _add(model.model[idx])
 
     for mod in model.modules():
         if isinstance(mod, (Detection, IDetection, MultiheadDetection, Anchor2Vec, CBLinear, DConv)):
@@ -91,6 +95,7 @@ def prune_yolo_model(
     image_size: int = 640,
     round_to: int = 4,
     strip_aux: bool = False,
+    protect_stem_layers: int = 0,
 ) -> dict:
     """Apply structured channel pruning in-place on `model` and return parameter/MACs statistics."""
     if not (0.0 < pruning_ratio < 1.0):
@@ -112,7 +117,7 @@ def prune_yolo_model(
     else:
         raise ValueError(f"Unsupported importance type: {importance_type}")
 
-    ignored_layers = _collect_protected_layers(model)
+    ignored_layers = _collect_protected_layers(model, protect_stem_layers=protect_stem_layers)
 
     pruner = tp.pruner.MagnitudePruner(
         wrapper,
@@ -165,6 +170,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--image-size", type=int, default=640, help="Input spatial resolution for tracing.")
     parser.add_argument("--round-to", type=int, default=4, help="Round remaining channels to multiples of N (default: 4).")
     parser.add_argument("--strip-aux", action="store_true", help="Strip auxiliary PGI branch before pruning.")
+    parser.add_argument(
+        "--protect-stem-layers",
+        type=int,
+        default=0,
+        help="Protect first N top-level backbone layers from pruning (e.g. 9 preserves B3/B4/B5).",
+    )
+    parser.add_argument("--class-neck", type=int, default=None, help="Optional detection class_neck width override.")
     args = parser.parse_args(argv)
 
     if args.weights and args.weights.resolve() == args.output.resolve():
@@ -177,6 +189,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         raise FileNotFoundError(f"Model config YAML not found: {model_cfg_path}")
 
     model_cfg = OmegaConf.load(model_cfg_path)
+    ckpt_class_neck = None
+    if args.weights and args.weights.is_file():
+        raw_ckpt = torch.load(args.weights, map_location="cpu", weights_only=False)
+        if isinstance(raw_ckpt, dict) and raw_ckpt.get("class_neck") is not None:
+            ckpt_class_neck = int(raw_ckpt["class_neck"])
+    eff_class_neck = args.class_neck if args.class_neck is not None else ckpt_class_neck
+    if eff_class_neck is not None:
+        OmegaConf.set_struct(model_cfg, False)
+        model_cfg.class_neck = int(eff_class_neck)
+
     model = create_model(
         model_cfg,
         weight_path=str(args.weights) if args.weights else None,
@@ -191,6 +213,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         image_size=args.image_size,
         round_to=args.round_to,
         strip_aux=args.strip_aux,
+        protect_stem_layers=args.protect_stem_layers,
     )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -199,6 +222,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "state_dict": model.cpu().state_dict(),
         "model_name": model_cfg.name,
         "class_num": args.class_num,
+        "class_neck": int(eff_class_neck) if eff_class_neck is not None else getattr(model_cfg, "class_neck", None),
+        "protect_stem_layers": int(args.protect_stem_layers),
         "pruning_ratio": args.pruning_ratio,
         "importance": args.importance,
         "image_size": args.image_size,
