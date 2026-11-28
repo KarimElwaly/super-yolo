@@ -1,0 +1,483 @@
+{
+  "baseline": "sliced15_int8",
+  "controls": {
+    "device": "CPU",
+    "threads": 4,
+    "async_requests": 4,
+    "performance_hint": "THROUGHPUT",
+    "core_limit": null,
+    "warmup": 30,
+    "iters": 300,
+    "max_eval_images": 0,
+    "eval_classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "airplane",
+      "bus",
+      "train",
+      "truck",
+      "boat",
+      "traffic light",
+      "fire hydrant",
+      "stop sign",
+      "parking meter",
+      "bench",
+      "cell phone"
+    ],
+    "bench_conf": 0.25,
+    "bench_iou": 0.45,
+    "eval_conf": 0.001,
+    "eval_iou": 0.65
+  },
+  "cpu_info": {
+    "cpu_name": "Intel(R) Core(TM) i7-14700K",
+    "ov_full_device_name": "Intel(R) Core(TM) i7-14700K",
+    "physical_cores": 12,
+    "logical_cores": 12,
+    "detected_p_cores": 12,
+    "core_limit": null,
+    "optimization_capabilities": [
+      "FP32",
+      "INT8",
+      "BIN",
+      "EXPORT_IMPORT"
+    ],
+    "int8_supported": true,
+    "vnni_supported": null
+  },
+  "results": [
+    {
+      "name": "sliced15_int8",
+      "model_xml": "C:\\Users\\gpuUser\\Documents\\super-yolo\\exports\\coco15\\v9t_sliced15_fused_int8_ppp_prot\\v9t_sliced15_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t",
+      "embedded_preprocess": true,
+      "letterbox_embedded": false,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 300,
+      "latency_mean_ms": 43.286,
+      "latency_p50_ms": 39.62,
+      "latency_p95_ms": 62.728,
+      "fps": 114.52,
+      "avg_cpu_pct": 394.25,
+      "cpu_sec_per_100_frames": 3.4427,
+      "peak_rss_mb": 1810.19,
+      "disk_size_mb": 3.43,
+      "evaluated_images": 5000,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 346843,
+      "map_50_95": 41.281,
+      "map_50": 57.28,
+      "ap_small": 18.119,
+      "ap_medium": 41.601,
+      "ap_large": 62.546,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 51.221,
+          "ap_50": 75.881
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 24.557,
+          "ap_50": 41.948
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 38.465,
+          "ap_50": 59.4
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 36.345,
+          "ap_50": 58.332
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 61.829,
+          "ap_50": 78.702
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 64.659,
+          "ap_50": 77.378
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 63.756,
+          "ap_50": 81.826
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 31.225,
+          "ap_50": 46.6
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 23.458,
+          "ap_50": 41.859
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 19.738,
+          "ap_50": 36.751
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 60.129,
+          "ap_50": 73.603
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 59.119,
+          "ap_50": 65.374
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 37.688,
+          "ap_50": 51.585
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 19.779,
+          "ap_50": 30.139
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 27.252,
+          "ap_50": 39.816
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "stg2b_ep14_fp16",
+      "model_xml": "C:\\Users\\gpuUser\\Documents\\super-yolo\\exports\\coco15\\v9t15_n32_s9_fused_fp16_ppp\\v9t15_n32_s9_fused_fp16_ppp.xml",
+      "device": "CPU",
+      "precision": "FP16",
+      "model_variant": "v9-t-c15",
+      "embedded_preprocess": true,
+      "letterbox_embedded": false,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 300,
+      "latency_mean_ms": 66.213,
+      "latency_p50_ms": 59.606,
+      "latency_p95_ms": 97.967,
+      "fps": 74.46,
+      "avg_cpu_pct": 392.46,
+      "cpu_sec_per_100_frames": 5.2708,
+      "peak_rss_mb": 1681.75,
+      "disk_size_mb": 3.57,
+      "evaluated_images": 5000,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 299485,
+      "map_50_95": 39.295,
+      "map_50": 55.601,
+      "ap_small": 16.725,
+      "ap_medium": 39.3,
+      "ap_large": 59.76,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 51.174,
+          "ap_50": 76.756
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 22.174,
+          "ap_50": 39.638
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 37.958,
+          "ap_50": 59.392
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 37.608,
+          "ap_50": 61.697
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 58.009,
+          "ap_50": 76.24
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 61.956,
+          "ap_50": 75.092
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 61.327,
+          "ap_50": 77.991
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 29.806,
+          "ap_50": 44.817
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 21.805,
+          "ap_50": 41.088
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 19.554,
+          "ap_50": 37.056
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 55.501,
+          "ap_50": 71.068
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 54.174,
+          "ap_50": 59.494
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 36.056,
+          "ap_50": 47.421
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 19.066,
+          "ap_50": 29.527
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 23.26,
+          "ap_50": 36.741
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "stg2b_ep14_int8",
+      "model_xml": "C:\\Users\\gpuUser\\Documents\\super-yolo\\exports\\coco15\\v9t15_n32_s9_fused_int8_ppp_prot\\v9t15_n32_s9_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t-c15",
+      "embedded_preprocess": true,
+      "letterbox_embedded": false,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 300,
+      "latency_mean_ms": 35.847,
+      "latency_p50_ms": 34.335,
+      "latency_p95_ms": 49.16,
+      "fps": 138.33,
+      "avg_cpu_pct": 394.83,
+      "cpu_sec_per_100_frames": 2.8542,
+      "peak_rss_mb": 1695.1,
+      "disk_size_mb": 2.86,
+      "evaluated_images": 5000,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 299888,
+      "map_50_95": 39.165,
+      "map_50": 55.318,
+      "ap_small": 16.772,
+      "ap_medium": 39.548,
+      "ap_large": 59.608,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 50.915,
+          "ap_50": 76.561
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 22.259,
+          "ap_50": 39.818
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 37.707,
+          "ap_50": 58.99
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 36.918,
+          "ap_50": 60.709
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 58.025,
+          "ap_50": 75.998
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 61.73,
+          "ap_50": 74.74
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 60.611,
+          "ap_50": 77.888
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 29.762,
+          "ap_50": 44.577
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 21.622,
+          "ap_50": 40.572
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 19.812,
+          "ap_50": 37.562
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 55.858,
+          "ap_50": 71.288
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 53.93,
+          "ap_50": 58.645
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 36.234,
+          "ap_50": 47.118
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 19.083,
+          "ap_50": 29.414
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 23.002,
+          "ap_50": 35.885
+        }
+      },
+      "compare_to": null
+    }
+  ],
+  "comparisons": [
+    {
+      "candidate": "stg2b_ep14_fp16",
+      "baseline": "sliced15_int8",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": -1.986,
+        "map_50_delta_pp": -1.679,
+        "ap_small_delta_pp": -1.394,
+        "latency_p95_reduction_pct": -56.18,
+        "cpu_sec_per_100_reduction_pct": -53.1,
+        "peak_rss_pct_of_baseline": 92.9
+      },
+      "failed_criteria": [
+        "mAP@0.5:0.95 delta -1.986% < -0.500%",
+        "mAP@0.5 delta -1.679% < -0.500%",
+        "AP_small delta -1.394% < -1.000%",
+        "Neither Latency P95 speedup (-56.18%) nor CPU-sec/100f reduction (-53.10%) reached >= +10.0%"
+      ]
+    },
+    {
+      "candidate": "stg2b_ep14_int8",
+      "baseline": "sliced15_int8",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": -2.116,
+        "map_50_delta_pp": -1.962,
+        "ap_small_delta_pp": -1.347,
+        "latency_p95_reduction_pct": 21.63,
+        "cpu_sec_per_100_reduction_pct": 17.09,
+        "peak_rss_pct_of_baseline": 93.64
+      },
+      "failed_criteria": [
+        "mAP@0.5:0.95 delta -2.116% < -0.500%",
+        "mAP@0.5 delta -1.962% < -0.500%",
+        "AP_small delta -1.347% < -1.000%"
+      ]
+    }
+  ]
+}

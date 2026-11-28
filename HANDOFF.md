@@ -31,7 +31,8 @@ Isolated Environment: `.venv` (Python 3.11.9, MIT/Apache-2.0/BSD-clean)
 - [inference/detector_ov.py](inference/detector_ov.py), [inference/__init__.py](inference/__init__.py) — `OpenVINODetector` supporting both manual letterbox and embedded `uint8` `NHWC` BGR models, OpenCV `cv2.dnn.NMSBoxes`, and `supervision.Detections` output.
 - [inference/demo_stream_count.py](inference/demo_stream_count.py) — Threaded RTSP/video frame grabber + `OpenVINODetector` + MIT-clean `SimpleByteTrack` fallback + `sv.LineZone` / `sv.PolygonZone` + `--detect-every-n`.
 - [scripts/benchmark_compare.py](scripts/benchmark_compare.py) — Isolated worker A/B benchmark suite (`pycocotools` mAP, latency Mean/P50/P95/FPS, `psutil` CPU % & CPU-seconds/100f, Peak RSS, disk size, and `PASS (Adopt Upgraded)` / `ROLLBACK (Keep Vanilla)` gate).
-- [tests/test_upgrade_smoke.py](tests/test_upgrade_smoke.py) — End-to-end smoke test suite covering all 10 verification criteria (14 parametrized test cases across 8 test functions, including license policy enforcement, `YoloDataset` load, partial & pruned `BaseModel` reloads, `SimpleByteTrack` + `run_stream_pipeline`, and Go/No-Go gates).
+- [tests/test_upgrade_smoke.py](tests/test_upgrade_smoke.py), [tests/test_cpu_upgrade_plan.py](tests/test_cpu_upgrade_plan.py) — End-to-end smoke suite (14 parametrized cases) plus 15-class/pruning/KD/OpenVINO/FP32-AMP unit and integration tests.
+- [yolo/config/model/v9-t-c15.yaml](yolo/config/model/v9-t-c15.yaml), [yolo/config/dataset/coco15.yaml](yolo/config/dataset/coco15.yaml), [scripts/init_subset_head.py](scripts/init_subset_head.py) — 15-class COCO config, BN-gamma × L1 head warm-start script, and stem-protected pruning support (`--protect-stem-layers`).
 - [.gitignore](.gitignore), [PROGRESS.md](PROGRESS.md) — Excludes `.venv/`, `data/`, `weights/`, `exports/`, `tmp/`, `runs/`, and checkpoints; tracks phase-by-phase progress and commit hashes.
 
 ---
@@ -80,6 +81,41 @@ Command to run the **full 5,000-image** COCO `val2017` evaluation:
   --max-eval-images 0 --threads 4 --warmup 50 --iters 300 `
   --output-md benchmark_report_coco_pretrained_full5k.md `
   --output-json benchmark_report_coco_pretrained_full5k.json
+```
+
+---
+
+## 3.5. 15-Class CPU Upgrade Results (`IMPROVEMENT_PLAN.md` Phases 0–7)
+
+Target 15 classes (`0-13,67`): `person, bicycle, car, motorcycle, airplane, bus, train, truck, boat, traffic light, fire hydrant, stop sign, parking meter, bench, cell phone`.
+
+### Full 5,000-Image `val2017` Results (`i7-14700K`, `CPU`, 4 threads × 4 async, `THROUGHPUT`)
+Sources: [benchmark_report_phase0_phase1_coco15.md](benchmark_report_phase0_phase1_coco15.md), [benchmark_report_phase6_final.md](benchmark_report_phase6_final.md), [benchmark_report_phase6_interleaved.md](benchmark_report_phase6_interleaved.md).
+
+| Model | Variant | Precision | mAP@0.5:0.95 | mAP@0.5 | AP_small | P95 (ms) | FPS | CPU-s/100f | Peak RSS (MB) | Status / Verdict |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `v9t_fused_fp16` (Phase 0) | `v9-t` | FP16 | 41.51% | 57.56% | 17.97% | 136.62 | 56.46 | 6.992 | 1783.8 | FP16 Reference |
+| **`v9t_sliced15_fused_int8_ppp_prot` (Phase 1)** | `v9-t` | INT8 | **41.28%** | **57.28%** | **18.12%** | 57.10–62.73 | 114.52–117.57 | 3.352–3.443 | 1810.2 | **SHIPPED DEFAULT (`-0.23 pp` vs FP16, `-52%` CPU)** |
+| `v9t15_n32_s9_fused_fp16_ppp` (Phase 5) | `v9-t-c15` (`n32, r15 s9`) | FP16 | 39.30% | 55.60% | 16.73% | 97.97 | 74.46 | 5.271 | 1681.8 | Intermediate FP16 |
+| `v9t15_n32_s9_fused_int8_ppp_prot` (Phase 5/6) | `v9-t-c15` (`n32, r15 s9`) | INT8 | 39.16% | 55.32% | 16.77% | **49.16** | **138.33** | **2.854 (`-17.09%`)** | **1695.1 (`93.6%`)** | **ROLLBACK for default (`-2.12 pp` mAP); Optional High-Throughput** |
+
+- **Interleaved 3x Speed Check (`warmup=30, iters=300`):** `sliced15_int8` medians `116.42 FPS` / `3.396 CPU-s/100f` vs `n32_s9_int8` medians `137.67 FPS` / `2.854 CPU-s/100f` (`-15.96%` CPU-s/100f).
+- **Phase 7 Multi-Core Affinity (`--core-limit`, `25 FPS` real-time check):**
+  - `2 cores` (`benchmark_report_cpu_2cores.md`): `sliced15_int8` **61.93 FPS** (`3.188 CPU-s/100f`) | `n32_s9_int8` **73.03 FPS** (`2.688 CPU-s/100f`, `-15.69%`).
+  - `4 cores` (`benchmark_report_cpu_4cores.md`): `sliced15_int8` **122.41 FPS** (`3.227 CPU-s/100f`) | `n32_s9_int8` **143.36 FPS** (`2.742 CPU-s/100f`, `-15.01%`).
+- **Policy Outcome:** Per `IMPROVEMENT_PLAN.md` Phase 6 fallback policy, keep `exports/coco15/v9t_sliced15_fused_int8_ppp_prot/v9t_sliced15_fused_int8_ppp_prot.xml` as the **primary production default** (`41.28%` mAP / `18.12%` AP_small), and retain `exports/coco15/v9t15_n32_s9_fused_int8_ppp_prot/v9t15_n32_s9_fused_int8_ppp_prot.xml` as a documented high-throughput alternative (`138.3 FPS`, `-17.1%` CPU-s/100f, `-2.12 pp` mAP).
+
+### Recommended 15-Class CLI Commands
+```powershell
+# Shipped Phase 1 accuracy-preserving 15-class default on video:
+.venv\Scripts\python.exe inference\demo_stream_count.py `
+  --model-xml exports\coco15\v9t_sliced15_fused_int8_ppp_prot\v9t_sliced15_fused_int8_ppp_prot.xml `
+  --source input.mp4 --threads 4 --async-requests 4 --no-zones --output out.mp4
+
+# Optional high-throughput KD+pruned export (+17% lower CPU-s/100f, -2.12 pp mAP tradeoff):
+.venv\Scripts\python.exe inference\demo_stream_count.py `
+  --model-xml exports\coco15\v9t15_n32_s9_fused_int8_ppp_prot\v9t15_n32_s9_fused_int8_ppp_prot.xml `
+  --source input.mp4 --threads 4 --async-requests 4 --no-zones --output out_fast.mp4
 ```
 
 ---
