@@ -249,6 +249,10 @@ def create_dataloader(
     else:
         use_persistent = bool(persistent_workers) and num_workers > 0
 
+    loader_kwargs = {}
+    if num_workers > 0:
+        loader_kwargs["prefetch_factor"] = int(getattr(data_cfg, "prefetch_factor", 4) or 4)
+
     return DataLoader(
         dataset,
         batch_size=data_cfg.batch_size,
@@ -257,6 +261,7 @@ def create_dataloader(
         pin_memory=data_cfg.pin_memory,
         collate_fn=collate_fn,
         persistent_workers=use_persistent,
+        **loader_kwargs,
     )
 
 

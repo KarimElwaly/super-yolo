@@ -51,8 +51,12 @@ class _PruneTraceWrapper(nn.Module):
         return tuple(tensors)
 
 
-def _collect_protected_layers(model: YOLO, protect_stem_layers: int = 0) -> List[nn.Module]:
-    """Protect detection heads, anchor2vec/DFL, ELAN/RepNCSPELAN chunk producers, ADown, and optional backbone prefix."""
+def _collect_protected_layers(
+    model: YOLO,
+    protect_stem_layers: int = 0,
+    protect_layers: Optional[List[int]] = None,
+) -> List[nn.Module]:
+    """Protect detection heads, anchor2vec/DFL, ELAN/RepNCSPELAN chunk producers, ADown, backbone prefix, and explicit layer indices."""
     ignored: List[nn.Module] = []
     seen: Set[int] = set()
 
@@ -68,6 +72,11 @@ def _collect_protected_layers(model: YOLO, protect_stem_layers: int = 0) -> List
     if protect_stem_layers > 0:
         for idx in range(min(int(protect_stem_layers), len(model.model))):
             _add(model.model[idx])
+
+    if protect_layers:
+        for idx in protect_layers:
+            if 0 <= int(idx) < len(model.model):
+                _add(model.model[int(idx)])
 
     for mod in model.modules():
         if isinstance(mod, (Detection, IDetection, MultiheadDetection, Anchor2Vec, CBLinear, DConv)):
@@ -96,6 +105,7 @@ def prune_yolo_model(
     round_to: int = 4,
     strip_aux: bool = False,
     protect_stem_layers: int = 0,
+    protect_layers: Optional[List[int]] = None,
 ) -> dict:
     """Apply structured channel pruning in-place on `model` and return parameter/MACs statistics."""
     if not (0.0 < pruning_ratio < 1.0):
@@ -117,7 +127,11 @@ def prune_yolo_model(
     else:
         raise ValueError(f"Unsupported importance type: {importance_type}")
 
-    ignored_layers = _collect_protected_layers(model, protect_stem_layers=protect_stem_layers)
+    ignored_layers = _collect_protected_layers(
+        model,
+        protect_stem_layers=protect_stem_layers,
+        protect_layers=protect_layers,
+    )
 
     pruner = tp.pruner.MagnitudePruner(
         wrapper,
@@ -176,6 +190,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=0,
         help="Protect first N top-level backbone layers from pruning (e.g. 9 preserves B3/B4/B5).",
     )
+    parser.add_argument(
+        "--protect-layers",
+        default=None,
+        help="Optional comma-separated top-level layer indices to protect (e.g. '15,29' preserves P3/A3).",
+    )
     parser.add_argument("--class-neck", type=int, default=None, help="Optional detection class_neck width override.")
     args = parser.parse_args(argv)
 
@@ -206,6 +225,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         partial_load=False,
     )
 
+    protect_layers_list = (
+        [int(x.strip()) for x in str(args.protect_layers).split(",") if x.strip()]
+        if args.protect_layers
+        else None
+    )
     stats = prune_yolo_model(
         model,
         pruning_ratio=args.pruning_ratio,
@@ -214,6 +238,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         round_to=args.round_to,
         strip_aux=args.strip_aux,
         protect_stem_layers=args.protect_stem_layers,
+        protect_layers=protect_layers_list,
     )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -224,6 +249,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "class_num": args.class_num,
         "class_neck": int(eff_class_neck) if eff_class_neck is not None else getattr(model_cfg, "class_neck", None),
         "protect_stem_layers": int(args.protect_stem_layers),
+        "protect_layers": protect_layers_list or [],
         "pruning_ratio": args.pruning_ratio,
         "importance": args.importance,
         "image_size": args.image_size,

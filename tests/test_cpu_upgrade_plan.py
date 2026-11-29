@@ -335,3 +335,86 @@ def test_phase5_pruning_stem_protection_kd_and_ckpt_roundtrip(tmp_path: Path):
         preds, _ = val_mod.validation_step((1, dummy_imgs, dummy_targets, dummy_rev, ["000000000001.jpg"]), 0)
     assert len(preds) == 1
     assert preds[0].dtype == torch.float32
+
+
+def test_phase6_protect_layers_aux_strip_and_logit_kd(tmp_path):
+    """Verify --protect-layers protection, teacher aux stripping, and feature_weight=0 foreground KD."""
+    from hydra import compose, initialize
+    from scripts.prune_model import main as prune_main
+    from yolo.model.yolo import create_model
+    from yolo.tools.distillation import KnowledgeDistillationLoss
+
+    with initialize(config_path="../yolo/config", version_base=None):
+        cfg_n32 = compose(
+            config_name="config",
+            overrides=["model=v9-t-c15", "model.class_neck=32", "dataset.class_num=15", "weight=False"],
+        )
+        cfg_n80 = compose(
+            config_name="config",
+            overrides=["model=v9-t-c15", "model.class_neck=80", "dataset.class_num=15", "weight=False"],
+        )
+
+    ref_student = create_model(cfg_n32.model, weight_path=None, class_num=15).eval()
+    p3_out_channels_before = [m.out_channels for m in ref_student.model[15].modules() if isinstance(m, torch.nn.Conv2d)]
+    a3_out_channels_before = [m.out_channels for m in ref_student.model[29].modules() if isinstance(m, torch.nn.Conv2d)]
+    p3_out_c_before = ref_student.model[15].out_c
+    a3_out_c_before = ref_student.model[29].out_c
+
+    out_ckpt = tmp_path / "pruned_p3_prot.pt"
+    rc = prune_main(
+        [
+            "--model",
+            "v9-t-c15",
+            "--class-num",
+            "15",
+            "--class-neck",
+            "32",
+            "--pruning-ratio",
+            "0.20",
+            "--importance",
+            "l1",
+            "--image-size",
+            "128",
+            "--round-to",
+            "4",
+            "--protect-stem-layers",
+            "9",
+            "--protect-layers",
+            "15,29",
+            "--output",
+            str(out_ckpt),
+        ]
+    )
+    assert rc == 0
+    payload = torch.load(out_ckpt, map_location="cpu", weights_only=False)
+    assert payload["protect_layers"] == [15, 29]
+    assert payload["stats"]["pruned_params"] < payload["stats"]["base_params"]
+    student = payload["pruned_model"].train()
+    assert student.model[15].out_c == p3_out_c_before
+    assert student.model[29].out_c == a3_out_c_before
+    assert [m.out_channels for m in student.model[15].modules() if isinstance(m, torch.nn.Conv2d)] == p3_out_channels_before
+    assert [m.out_channels for m in student.model[29].modules() if isinstance(m, torch.nn.Conv2d)] == a3_out_channels_before
+
+    raw_teacher = create_model(cfg_n80.model, weight_path=None, class_num=15).eval()
+    raw_teacher_layers = len(raw_teacher.model)
+    kd = KnowledgeDistillationLoss(
+        student=student,
+        teacher=raw_teacher,
+        lambda_kd=1.0,
+        feature_weight=0.0,
+        logit_weight=1.0,
+    )
+    assert len(kd.adapters) == 0
+    assert kd.matched_tags == []
+    assert len(kd.teacher_wrapper.teacher.model) < raw_teacher_layers
+
+    dummy_x = torch.randn(1, 3, 128, 128)
+    student.zero_grad()
+    student_out = student(dummy_x)
+    kd_loss, metrics = kd(dummy_x, student_out)
+    assert metrics["Loss/KDFeatLoss"] == 0.0
+    assert metrics["Loss/KDLogitLoss"] > 0.0
+    assert torch.isfinite(kd_loss)
+    kd_loss.backward()
+    assert any(p.grad is not None and torch.isfinite(p.grad).all() for p in student.parameters())
+    assert all(p.grad is None for p in kd.teacher_wrapper.parameters())

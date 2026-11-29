@@ -20,6 +20,8 @@ class FrozenTeacherWrapper(nn.Module):
     def __init__(self, teacher: YOLO):
         super().__init__()
         self.teacher = teacher
+        if hasattr(self.teacher, "strip_auxiliary_branches"):
+            self.teacher.strip_auxiliary_branches()
         self.teacher.eval()
         for param in self.teacher.parameters():
             param.requires_grad_(False)
@@ -121,32 +123,31 @@ class KnowledgeDistillationLoss(nn.Module):
         self.temperature = max(float(temperature), 1e-4)
 
         tags = list(feature_tags or ("P3", "P4", "P5"))
-        student_layers = _find_tagged_layers(student, tags)
-        teacher_layers = _find_tagged_layers(teacher, tags)
-        self.matched_tags = [t for t in tags if t in student_layers and t in teacher_layers]
-        student_channels = _measure_tagged_channels(student, {t: student_layers[t] for t in self.matched_tags})
-        teacher_channels = _measure_tagged_channels(teacher, {t: teacher_layers[t] for t in self.matched_tags})
-
+        self.matched_tags: List[str] = []
         self.teacher_wrapper = FrozenTeacherWrapper(teacher)
         self.adapters = nn.ModuleDict()
-        for tag in self.matched_tags:
-            s_c = student_channels[tag]
-            t_c = teacher_channels[tag]
-            if s_c == t_c:
-                self.adapters[tag] = nn.Identity()
-            else:
-                self.adapters[tag] = nn.Conv2d(s_c, t_c, kernel_size=1, bias=False)
-
         self._capturing = False
         self._student_feats: Dict[str, Tensor] = {}
         self._teacher_feats: Dict[str, Tensor] = {}
         self._hooks: List[torch.utils.hooks.RemovableHandle] = []
 
-        for tag in self.matched_tags:
-            s_mod = student_layers[tag][0]
-            t_mod = teacher_layers[tag][0]
-            self._hooks.append(s_mod.register_forward_hook(self._make_hook(tag, is_teacher=False)))
-            self._hooks.append(t_mod.register_forward_hook(self._make_hook(tag, is_teacher=True)))
+        if self.feature_weight > 0:
+            student_layers = _find_tagged_layers(student, tags)
+            teacher_layers = _find_tagged_layers(teacher, tags)
+            self.matched_tags = [t for t in tags if t in student_layers and t in teacher_layers]
+            student_channels = _measure_tagged_channels(student, {t: student_layers[t] for t in self.matched_tags})
+            teacher_channels = _measure_tagged_channels(teacher, {t: teacher_layers[t] for t in self.matched_tags})
+            for tag in self.matched_tags:
+                s_c = student_channels[tag]
+                t_c = teacher_channels[tag]
+                if s_c == t_c:
+                    self.adapters[tag] = nn.Identity()
+                else:
+                    self.adapters[tag] = nn.Conv2d(s_c, t_c, kernel_size=1, bias=False)
+                s_mod = student_layers[tag][0]
+                t_mod = teacher_layers[tag][0]
+                self._hooks.append(s_mod.register_forward_hook(self._make_hook(tag, is_teacher=False)))
+                self._hooks.append(t_mod.register_forward_hook(self._make_hook(tag, is_teacher=True)))
 
         logger.info(
             f":mortar_board: Enabled Knowledge Distillation on tags={self.matched_tags} "
@@ -240,17 +241,19 @@ class KnowledgeDistillationLoss(nn.Module):
                 loss_terms.append(cls_kd)
 
             if s_anc.shape[1] == t_anc.shape[1]:
-                # anchor_x shape: [B, reg_max, 4, H, W]
-                s_anc_flat = s_anc.float().permute(0, 2, 3, 4, 1).reshape(-1, s_anc.shape[1])
-                t_anc_flat = t_anc.float().permute(0, 2, 3, 4, 1).reshape(-1, t_anc.shape[1])
-                anc_kd = (
-                    F.kl_div(
-                        F.log_softmax(s_anc_flat / T, dim=-1),
-                        F.softmax(t_anc_flat / T, dim=-1),
-                        reduction="batchmean",
-                    )
-                    * (T * T)
-                )
+                # Weight DFL distillation by teacher objectness confidence so background cells
+                # (unsupervised in TAL) do not corrupt box distribution gradients.
+                obj_weight = torch.sigmoid(t_cls.float() / T).amax(dim=1).detach()
+                weight_sum = obj_weight.sum().clamp_min(1.0)
+                # anchor_x shape: [B, reg_max, 4, H, W] -> [B, H, W, 4, reg_max]
+                s_anc_grid = s_anc.float().permute(0, 3, 4, 2, 1)
+                t_anc_grid = t_anc.float().permute(0, 3, 4, 2, 1)
+                per_cell_kl = F.kl_div(
+                    F.log_softmax(s_anc_grid / T, dim=-1),
+                    F.softmax(t_anc_grid / T, dim=-1),
+                    reduction="none",
+                ).sum(dim=(-1, -2))
+                anc_kd = ((per_cell_kl * obj_weight).sum() / (4.0 * weight_sum)) * (T * T)
                 loss_terms.append(anc_kd)
 
             if loss_terms:
