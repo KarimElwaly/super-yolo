@@ -17,9 +17,11 @@ Latency is end-to-end per submitted frame (including queue wait in throughput mo
 
 | Model | Variant | Precision | PPP | mAP@0.5:0.95 | mAP@0.5 | AP_small | AP_med | AP_large | Mean (ms) | P50 (ms) | P95 (ms) | FPS | CPU % | CPU-s/100f | Peak RSS (MB) | Disk (MB) |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| sliced15_int8_4c | v9-t | INT8 | Yes | N/A | N/A | N/A | N/A | N/A | 40.58 | 33.16 | 64.61 | 122.41 | 394.9% | 3.227 | 327.6 | 3.43 |
-| n32_s9_int8_4c | v9-t-c15 | INT8 | Yes | N/A | N/A | N/A | N/A | N/A | 34.62 | 28.17 | 55.50 | 143.36 | 393.1% | 2.742 | 326.7 | 2.86 |
+| sliced15_int8_4c | v9-t | INT8 | Yes | N/A | N/A | N/A | N/A | N/A | 40.55 | 34.23 | 63.72 | 122.51 | 393.4% | 3.211 | 321.8 | 3.43 |
+| n32_r18_p3_4c | v9-t-c15 | INT8 | Yes | N/A | N/A | N/A | N/A | N/A | 35.44 | 28.77 | 56.48 | 138.52 | 387.4% | 2.797 | 328.9 | 2.87 |
 
 ## Automated Go / No-Go Verdict
-### `n32_s9_int8_4c` vs `sliced15_int8_4c` -> **PASS (Adopt Upgraded)**
-- mAP@0.5:0.95 delta: `N/A` | AP_small delta: `N/A` | P95 latency speedup: `+14.11%` | CPU-s/100f reduction: `+15.01%` | Peak RSS vs baseline: `99.73%`
+### `n32_r18_p3_4c` vs `sliced15_int8_4c` -> **ROLLBACK (Keep Vanilla)**
+- mAP@0.5:0.95 delta: `N/A` | AP_small delta: `N/A` | P95 latency speedup: `+11.36%` | CPU-s/100f reduction: `+12.89%` | Peak RSS vs baseline: `102.20%`
+- Failed criteria:
+  - Peak RSS 102.2% of baseline > 100.0%

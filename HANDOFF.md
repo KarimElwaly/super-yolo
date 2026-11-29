@@ -32,7 +32,7 @@ Isolated Environment: `.venv` (Python 3.11.9, MIT/Apache-2.0/BSD-clean)
 - [inference/demo_stream_count.py](inference/demo_stream_count.py) — Threaded RTSP/video frame grabber + `OpenVINODetector` + MIT-clean `SimpleByteTrack` fallback + `sv.LineZone` / `sv.PolygonZone` + `--detect-every-n`.
 - [scripts/benchmark_compare.py](scripts/benchmark_compare.py) — Isolated worker A/B benchmark suite (`pycocotools` mAP, latency Mean/P50/P95/FPS, `psutil` CPU % & CPU-seconds/100f, Peak RSS, disk size, and `PASS (Adopt Upgraded)` / `ROLLBACK (Keep Vanilla)` gate).
 - [tests/test_upgrade_smoke.py](tests/test_upgrade_smoke.py), [tests/test_cpu_upgrade_plan.py](tests/test_cpu_upgrade_plan.py) — End-to-end smoke suite (14 parametrized cases) plus 15-class/pruning/KD/OpenVINO/FP32-AMP unit and integration tests.
-- [yolo/config/model/v9-t-c15.yaml](yolo/config/model/v9-t-c15.yaml), [yolo/config/dataset/coco15.yaml](yolo/config/dataset/coco15.yaml), [scripts/init_subset_head.py](scripts/init_subset_head.py) — 15-class COCO config, BN-gamma × L1 head warm-start script, and stem-protected pruning support (`--protect-stem-layers`).
+- [yolo/config/model/v9-t-c15.yaml](yolo/config/model/v9-t-c15.yaml), [yolo/config/dataset/coco15.yaml](yolo/config/dataset/coco15.yaml), [scripts/init_subset_head.py](scripts/init_subset_head.py) — 15-class COCO config, BN-gamma × L1 head warm-start script, stem/layer-protected pruning (`--protect-stem-layers`, `--protect-layers`), and auxiliary-stripped foreground-logit `v9-c` KD.
 - [.gitignore](.gitignore), [PROGRESS.md](PROGRESS.md) — Excludes `.venv/`, `data/`, `weights/`, `exports/`, `tmp/`, `runs/`, and checkpoints; tracks phase-by-phase progress and commit hashes.
 
 ---
@@ -95,15 +95,15 @@ Sources: [benchmark_report_phase0_phase1_coco15.md](benchmark_report_phase0_phas
 | Model | Variant | Precision | mAP@0.5:0.95 | mAP@0.5 | AP_small | P95 (ms) | FPS | CPU-s/100f | Peak RSS (MB) | Status / Verdict |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
 | `v9t_fused_fp16` (Phase 0) | `v9-t` | FP16 | 41.51% | 57.56% | 17.97% | 136.62 | 56.46 | 6.992 | 1783.8 | FP16 Reference |
-| **`v9t_sliced15_fused_int8_ppp_prot` (Phase 1)** | `v9-t` | INT8 | **41.28%** | **57.28%** | **18.12%** | 57.10–62.73 | 114.52–117.57 | 3.352–3.443 | 1810.2 | **SHIPPED DEFAULT (`-0.23 pp` vs FP16, `-52%` CPU)** |
-| `v9t15_n32_s9_fused_fp16_ppp` (Phase 5) | `v9-t-c15` (`n32, r15 s9`) | FP16 | 39.30% | 55.60% | 16.73% | 97.97 | 74.46 | 5.271 | 1681.8 | Intermediate FP16 |
-| `v9t15_n32_s9_fused_int8_ppp_prot` (Phase 5/6) | `v9-t-c15` (`n32, r15 s9`) | INT8 | 39.16% | 55.32% | 16.77% | **49.16** | **138.33** | **2.854 (`-17.09%`)** | **1695.1 (`93.6%`)** | **ROLLBACK for default (`-2.12 pp` mAP); Optional High-Throughput** |
+| **`v9t_sliced15_fused_int8_ppp_prot` (Phase 1)** | `v9-t` | INT8 | **41.28%** | **57.28%** | **18.12%** | 61.16 | 116.95 | 3.385 | 1794.6 | **SHIPPED DEFAULT (`-0.23 pp` vs FP16, `-51.6%` CPU)** |
+| `v9t15_n32_r18_p3_fused_fp16_ppp` (`v9-c` KD + P3 prot) | `v9-t-c15` (`n32, r18 s9+P3`) | FP16 | 39.83% | 56.56% | 17.45% | 97.86 | 70.47 | 5.625 | 1699.5 | Intermediate FP16 |
+| `v9t15_n32_r18_p3_fused_int8_ppp_prot` (`v9-c` KD + P3 prot) | `v9-t-c15` (`n32, r18 s9+P3`) | INT8 | **39.61%** | **56.43%** | **17.45% (`-0.67 pp`)** | **53.71 (`+12.2%`)** | **133.13** | **2.963 (`-12.46%`)** | **1728.1 (`96.3%`)** | **ROLLBACK for default (`-1.67 pp` mAP / `-0.85 pp` AP50); P3-Protected Fast Option** |
 
-- **Interleaved 3x Speed Check (`warmup=30, iters=300`):** `sliced15_int8` medians `116.42 FPS` / `3.396 CPU-s/100f` vs `n32_s9_int8` medians `137.67 FPS` / `2.854 CPU-s/100f` (`-15.96%` CPU-s/100f).
+- **Interleaved 3x Speed Check (`warmup=30, iters=300`):** `sliced15_int8` (`116.81–117.58 FPS` / `3.344–3.401 CPU-s/100f`) vs `n32_r18_p3_int8` (`134.81–135.74 FPS` / `2.896–2.927 CPU-s/100f`, `-13.93%` to `-14.85%` CPU-s/100f).
 - **Phase 7 Multi-Core Affinity (`--core-limit`, `25 FPS` real-time check):**
-  - `2 cores` (`benchmark_report_cpu_2cores.md`): `sliced15_int8` **61.93 FPS** (`3.188 CPU-s/100f`) | `n32_s9_int8` **73.03 FPS** (`2.688 CPU-s/100f`, `-15.69%`).
-  - `4 cores` (`benchmark_report_cpu_4cores.md`): `sliced15_int8` **122.41 FPS** (`3.227 CPU-s/100f`) | `n32_s9_int8` **143.36 FPS** (`2.742 CPU-s/100f`, `-15.01%`).
-- **Policy Outcome:** Per `IMPROVEMENT_PLAN.md` Phase 6 fallback policy, keep `exports/coco15/v9t_sliced15_fused_int8_ppp_prot/v9t_sliced15_fused_int8_ppp_prot.xml` as the **primary production default** (`41.28%` mAP / `18.12%` AP_small), and retain `exports/coco15/v9t15_n32_s9_fused_int8_ppp_prot/v9t15_n32_s9_fused_int8_ppp_prot.xml` as a documented high-throughput alternative (`138.3 FPS`, `-17.1%` CPU-s/100f, `-2.12 pp` mAP).
+  - `2 cores` (`benchmark_report_cpu_2cores.md`): `sliced15_int8` **61.97 FPS** (`3.180 CPU-s/100f`) | `n32_r18_p3_int8` **71.32 FPS** (`2.781 CPU-s/100f`, `-12.53%`).
+  - `4 cores` (`benchmark_report_cpu_4cores.md`): `sliced15_int8` **122.51 FPS** (`3.211 CPU-s/100f`, `321.8 MB` RSS) | `n32_r18_p3_int8` **138.52 FPS** (`2.797 CPU-s/100f`, `-12.89%`, `328.9 MB` standalone RSS variance).
+- **Policy Outcome:** Per `IMPROVEMENT_PLAN.md` Phase 6 fallback policy, keep `exports/coco15/v9t_sliced15_fused_int8_ppp_prot/v9t_sliced15_fused_int8_ppp_prot.xml` as the **primary production default** (`41.28%` mAP / `18.12%` AP_small), retain `exports/coco15/v9t15_n32_r18_p3_fused_int8_ppp_prot/v9t15_n32_r18_p3_fused_int8_ppp_prot.xml` as the recommended P3-protected high-throughput alternative (`133.1 FPS`, `-12.46%` CPU-s/100f, `AP_small -0.67 pp`, `mAP -1.67 pp`), and keep `exports/coco15/v9t15_n32_s9_fused_int8_ppp_prot` if maximum CPU throughput (`138.3 FPS`, `-2.12 pp` mAP) is prioritized.
 
 ### Recommended 15-Class CLI Commands
 ```powershell
@@ -112,9 +112,9 @@ Sources: [benchmark_report_phase0_phase1_coco15.md](benchmark_report_phase0_phas
   --model-xml exports\coco15\v9t_sliced15_fused_int8_ppp_prot\v9t_sliced15_fused_int8_ppp_prot.xml `
   --source input.mp4 --threads 4 --async-requests 4 --no-zones --output out.mp4
 
-# Optional high-throughput KD+pruned export (+17% lower CPU-s/100f, -2.12 pp mAP tradeoff):
+# Optional P3-protected high-throughput KD+pruned export (-12.5% CPU-s/100f, -1.67 pp mAP / -0.67 pp AP_small tradeoff):
 .venv\Scripts\python.exe inference\demo_stream_count.py `
-  --model-xml exports\coco15\v9t15_n32_s9_fused_int8_ppp_prot\v9t15_n32_s9_fused_int8_ppp_prot.xml `
+  --model-xml exports\coco15\v9t15_n32_r18_p3_fused_int8_ppp_prot\v9t15_n32_r18_p3_fused_int8_ppp_prot.xml `
   --source input.mp4 --threads 4 --async-requests 4 --no-zones --output out_fast.mp4
 ```
 

@@ -51,13 +51,13 @@
       "core_limit": 4,
       "warmup": 30,
       "iters": 200,
-      "latency_mean_ms": 40.583,
-      "latency_p50_ms": 33.16,
-      "latency_p95_ms": 64.615,
-      "fps": 122.41,
-      "avg_cpu_pct": 394.95,
-      "cpu_sec_per_100_frames": 3.2266,
-      "peak_rss_mb": 327.61,
+      "latency_mean_ms": 40.548,
+      "latency_p50_ms": 34.23,
+      "latency_p95_ms": 63.716,
+      "fps": 122.51,
+      "avg_cpu_pct": 393.38,
+      "cpu_sec_per_100_frames": 3.2109,
+      "peak_rss_mb": 321.79,
       "disk_size_mb": 3.43,
       "evaluated_images": 0,
       "detections": 0,
@@ -69,8 +69,8 @@
       "compare_to": null
     },
     {
-      "name": "n32_s9_int8_4c",
-      "model_xml": "C:\\Users\\gpuUser\\Documents\\super-yolo\\exports\\coco15\\v9t15_n32_s9_fused_int8_ppp_prot\\v9t15_n32_s9_fused_int8_ppp_prot.xml",
+      "name": "n32_r18_p3_4c",
+      "model_xml": "C:\\Users\\gpuUser\\Documents\\super-yolo\\exports\\coco15\\v9t15_n32_r18_p3_fused_int8_ppp_prot\\v9t15_n32_r18_p3_fused_int8_ppp_prot.xml",
       "device": "CPU",
       "precision": "INT8",
       "model_variant": "v9-t-c15",
@@ -87,14 +87,14 @@
       "core_limit": 4,
       "warmup": 30,
       "iters": 200,
-      "latency_mean_ms": 34.622,
-      "latency_p50_ms": 28.173,
-      "latency_p95_ms": 55.496,
-      "fps": 143.36,
-      "avg_cpu_pct": 393.12,
-      "cpu_sec_per_100_frames": 2.7422,
-      "peak_rss_mb": 326.73,
-      "disk_size_mb": 2.86,
+      "latency_mean_ms": 35.44,
+      "latency_p50_ms": 28.768,
+      "latency_p95_ms": 56.479,
+      "fps": 138.52,
+      "avg_cpu_pct": 387.41,
+      "cpu_sec_per_100_frames": 2.7969,
+      "peak_rss_mb": 328.87,
+      "disk_size_mb": 2.87,
       "evaluated_images": 0,
       "detections": 0,
       "map_50_95": null,
@@ -107,19 +107,21 @@
   ],
   "comparisons": [
     {
-      "candidate": "n32_s9_int8_4c",
+      "candidate": "n32_r18_p3_4c",
       "baseline": "sliced15_int8_4c",
-      "verdict": "PASS (Adopt Upgraded)",
-      "passed": true,
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
       "deltas": {
         "map_50_95_delta_pp": null,
         "map_50_delta_pp": null,
         "ap_small_delta_pp": null,
-        "latency_p95_reduction_pct": 14.11,
-        "cpu_sec_per_100_reduction_pct": 15.01,
-        "peak_rss_pct_of_baseline": 99.73
+        "latency_p95_reduction_pct": 11.36,
+        "cpu_sec_per_100_reduction_pct": 12.89,
+        "peak_rss_pct_of_baseline": 102.2
       },
-      "failed_criteria": []
+      "failed_criteria": [
+        "Peak RSS 102.2% of baseline > 100.0%"
+      ]
     }
   ]
 }

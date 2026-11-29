@@ -51,13 +51,13 @@
       "core_limit": 2,
       "warmup": 30,
       "iters": 200,
-      "latency_mean_ms": 48.161,
-      "latency_p50_ms": 39.295,
-      "latency_p95_ms": 64.723,
-      "fps": 61.93,
-      "avg_cpu_pct": 197.4,
-      "cpu_sec_per_100_frames": 3.1875,
-      "peak_rss_mb": 248.59,
+      "latency_mean_ms": 48.139,
+      "latency_p50_ms": 37.711,
+      "latency_p95_ms": 64.624,
+      "fps": 61.97,
+      "avg_cpu_pct": 197.05,
+      "cpu_sec_per_100_frames": 3.1797,
+      "peak_rss_mb": 249.89,
       "disk_size_mb": 3.43,
       "evaluated_images": 0,
       "detections": 0,
@@ -69,8 +69,8 @@
       "compare_to": null
     },
     {
-      "name": "n32_s9_int8_2c",
-      "model_xml": "C:\\Users\\gpuUser\\Documents\\super-yolo\\exports\\coco15\\v9t15_n32_s9_fused_int8_ppp_prot\\v9t15_n32_s9_fused_int8_ppp_prot.xml",
+      "name": "n32_r18_p3_2c",
+      "model_xml": "C:\\Users\\gpuUser\\Documents\\super-yolo\\exports\\coco15\\v9t15_n32_r18_p3_fused_int8_ppp_prot\\v9t15_n32_r18_p3_fused_int8_ppp_prot.xml",
       "device": "CPU",
       "precision": "INT8",
       "model_variant": "v9-t-c15",
@@ -87,14 +87,14 @@
       "core_limit": 2,
       "warmup": 30,
       "iters": 200,
-      "latency_mean_ms": 40.815,
-      "latency_p50_ms": 34.782,
-      "latency_p95_ms": 55.001,
-      "fps": 73.03,
-      "avg_cpu_pct": 196.26,
-      "cpu_sec_per_100_frames": 2.6875,
-      "peak_rss_mb": 249.27,
-      "disk_size_mb": 2.86,
+      "latency_mean_ms": 41.825,
+      "latency_p50_ms": 36.321,
+      "latency_p95_ms": 56.314,
+      "fps": 71.32,
+      "avg_cpu_pct": 198.36,
+      "cpu_sec_per_100_frames": 2.7812,
+      "peak_rss_mb": 247.81,
+      "disk_size_mb": 2.87,
       "evaluated_images": 0,
       "detections": 0,
       "map_50_95": null,
@@ -107,21 +107,19 @@
   ],
   "comparisons": [
     {
-      "candidate": "n32_s9_int8_2c",
+      "candidate": "n32_r18_p3_2c",
       "baseline": "sliced15_int8_2c",
-      "verdict": "ROLLBACK (Keep Vanilla)",
-      "passed": false,
+      "verdict": "PASS (Adopt Upgraded)",
+      "passed": true,
       "deltas": {
         "map_50_95_delta_pp": null,
         "map_50_delta_pp": null,
         "ap_small_delta_pp": null,
-        "latency_p95_reduction_pct": 15.02,
-        "cpu_sec_per_100_reduction_pct": 15.69,
-        "peak_rss_pct_of_baseline": 100.27
+        "latency_p95_reduction_pct": 12.86,
+        "cpu_sec_per_100_reduction_pct": 12.53,
+        "peak_rss_pct_of_baseline": 99.17
       },
-      "failed_criteria": [
-        "Peak RSS 100.3% of baseline > 100.0%"
-      ]
+      "failed_criteria": []
     }
   ]
 }
