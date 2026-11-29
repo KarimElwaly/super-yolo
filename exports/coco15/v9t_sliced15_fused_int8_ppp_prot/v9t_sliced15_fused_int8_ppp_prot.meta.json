@@ -1,0 +1,80 @@
+{
+  "model_xml": "v9t_sliced15_fused_int8_ppp_prot.xml",
+  "model_variant": "v9-t",
+  "precision": "INT8",
+  "input_size": [
+    640,
+    640
+  ],
+  "strides": [
+    8,
+    16,
+    32
+  ],
+  "embedded_preprocess": true,
+  "dynamic_spatial": true,
+  "protect_heads": true,
+  "protected_ops_count": 43,
+  "fused_repconv_count": 42,
+  "calibration_samples": 500,
+  "calibration_excluded_images": 500,
+  "fast_bias_correction": false,
+  "class_num": 15,
+  "class_names": [
+    "Person",
+    "Bicycle",
+    "Car",
+    "Motorcycle",
+    "Airplane",
+    "Bus",
+    "Train",
+    "Truck",
+    "Boat",
+    "Traffic light",
+    "Fire hydrant",
+    "Stop sign",
+    "Parking meter",
+    "Bench",
+    "Cell phone"
+  ],
+  "sliced_from_class_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    67
+  ],
+  "sliced_heads_count": 3,
+  "source_weights": "weights\\v9-t.pt",
+  "onnx_path": "v9t_sliced15_fused_int8_ppp_prot.onnx",
+  "stripped_aux": {
+    "removed_layers": 8,
+    "removed_params": 868992,
+    "remaining_layers": 23
+  },
+  "onnx_info": {
+    "onnx_nodes": 673,
+    "onnx_convs": 188,
+    "expected_max_convs": 188,
+    "outputs": [
+      "boxes",
+      "scores"
+    ]
+  },
+  "parity": {
+    "onnx_max_box_diff": 0.00209,
+    "onnx_max_score_diff": 0.0,
+    "ov_fp16_max_box_diff": 7.890442,
+    "ov_fp16_max_score_diff": 0.000439
+  }
+}
