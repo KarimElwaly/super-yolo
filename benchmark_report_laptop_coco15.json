@@ -1,0 +1,1217 @@
+{
+  "baseline": "v9t-fused-fp16",
+  "controls": {
+    "device": "CPU",
+    "threads": 4,
+    "async_requests": 4,
+    "performance_hint": "THROUGHPUT",
+    "core_limit": null,
+    "warmup": 30,
+    "iters": 200,
+    "max_eval_images": 500,
+    "eval_classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "airplane",
+      "bus",
+      "train",
+      "truck",
+      "boat",
+      "traffic light",
+      "fire hydrant",
+      "stop sign",
+      "parking meter",
+      "bench",
+      "cell phone"
+    ],
+    "bench_conf": 0.25,
+    "bench_iou": 0.45,
+    "eval_conf": 0.001,
+    "eval_iou": 0.65
+  },
+  "cpu_info": {
+    "cpu_name": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "ov_full_device_name": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "physical_cores": 14,
+    "logical_cores": 20,
+    "detected_p_cores": 14,
+    "core_limit": null,
+    "optimization_capabilities": [
+      "FP32",
+      "INT8",
+      "BIN",
+      "EXPORT_IMPORT"
+    ],
+    "int8_supported": true,
+    "vnni_supported": null
+  },
+  "results": [
+    {
+      "name": "v9t-fused-fp16",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco_bench\\v9t_fused_fp16_ppp\\v9t_fused_fp16_ppp.xml",
+      "device": "CPU",
+      "precision": "FP16",
+      "model_variant": "v9-t",
+      "embedded_preprocess": true,
+      "letterbox_embedded": true,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 148.987,
+      "latency_p50_ms": 131.249,
+      "latency_p95_ms": 210.926,
+      "fps": 33.21,
+      "avg_cpu_pct": 390.24,
+      "cpu_sec_per_100_frames": 11.75,
+      "peak_rss_mb": 509.31,
+      "disk_size_mb": 4.71,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 31640,
+      "map_50_95": 40.957,
+      "map_50": 56.213,
+      "ap_small": 25.462,
+      "ap_medium": 45.021,
+      "ap_large": 63.177,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 53.573,
+          "ap_50": 77.795
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 27.719,
+          "ap_50": 54.159
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 38.977,
+          "ap_50": 61.227
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 50.908,
+          "ap_50": 79.314
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 76.983,
+          "ap_50": 82.839
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 51.041,
+          "ap_50": 68.178
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 54.616,
+          "ap_50": 64.687
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 20.21,
+          "ap_50": 34.129
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 17.239,
+          "ap_50": 38.446
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 15.602,
+          "ap_50": 26.334
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 59.531,
+          "ap_50": 77.771
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 50.804,
+          "ap_50": 53.589
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 38.697,
+          "ap_50": 45.828
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 15.512,
+          "ap_50": 25.269
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 42.941,
+          "ap_50": 53.632
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "v9t-fused-int8-80",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco_bench\\v9t_fused_int8_ppp_prot\\v9t_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t",
+      "embedded_preprocess": true,
+      "letterbox_embedded": true,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 62.964,
+      "latency_p50_ms": 51.623,
+      "latency_p95_ms": 99.751,
+      "fps": 78.63,
+      "avg_cpu_pct": 397.43,
+      "cpu_sec_per_100_frames": 5.0547,
+      "peak_rss_mb": 539.21,
+      "disk_size_mb": 3.49,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 31704,
+      "map_50_95": 40.935,
+      "map_50": 56.39,
+      "ap_small": 23.974,
+      "ap_medium": 44.941,
+      "ap_large": 63.185,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 53.187,
+          "ap_50": 77.533
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 26.378,
+          "ap_50": 54.146
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 39.754,
+          "ap_50": 61.663
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 53.409,
+          "ap_50": 80.899
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 74.616,
+          "ap_50": 82.005
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 49.592,
+          "ap_50": 67.051
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 55.734,
+          "ap_50": 64.884
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 19.724,
+          "ap_50": 33.161
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 16.817,
+          "ap_50": 36.372
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 16.869,
+          "ap_50": 27.244
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 59.222,
+          "ap_50": 82.407
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 49.172,
+          "ap_50": 51.775
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 40.523,
+          "ap_50": 48.629
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 16.037,
+          "ap_50": 24.576
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 42.992,
+          "ap_50": 53.51
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "v9t-sliced15-640-static",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco15\\v9t_sliced15_640_fused_int8_ppp_prot\\v9t_sliced15_640_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t",
+      "embedded_preprocess": true,
+      "letterbox_embedded": true,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 60.685,
+      "latency_p50_ms": 49.662,
+      "latency_p95_ms": 95.896,
+      "fps": 81.53,
+      "avg_cpu_pct": 396.17,
+      "cpu_sec_per_100_frames": 4.8594,
+      "peak_rss_mb": 525.65,
+      "disk_size_mb": 3.43,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 31705,
+      "map_50_95": 40.935,
+      "map_50": 56.39,
+      "ap_small": 23.974,
+      "ap_medium": 44.941,
+      "ap_large": 63.185,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 53.187,
+          "ap_50": 77.533
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 26.378,
+          "ap_50": 54.146
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 39.754,
+          "ap_50": 61.663
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 53.409,
+          "ap_50": 80.899
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 74.616,
+          "ap_50": 82.005
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 49.592,
+          "ap_50": 67.051
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 55.734,
+          "ap_50": 64.884
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 19.724,
+          "ap_50": 33.161
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 16.817,
+          "ap_50": 36.372
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 16.869,
+          "ap_50": 27.244
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 59.222,
+          "ap_50": 82.407
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 49.172,
+          "ap_50": 51.775
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 40.523,
+          "ap_50": 48.629
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 16.037,
+          "ap_50": 24.576
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 42.992,
+          "ap_50": 53.51
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "v9t-sliced15-640-vm",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco15\\v9t_sliced15_fused_int8_ppp_prot\\v9t_sliced15_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t",
+      "embedded_preprocess": true,
+      "letterbox_embedded": false,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 69.527,
+      "latency_p50_ms": 56.729,
+      "latency_p95_ms": 111.156,
+      "fps": 71.44,
+      "avg_cpu_pct": 394.04,
+      "cpu_sec_per_100_frames": 5.5156,
+      "peak_rss_mb": 659.65,
+      "disk_size_mb": 3.43,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 31703,
+      "map_50_95": 40.848,
+      "map_50": 55.345,
+      "ap_small": 25.839,
+      "ap_medium": 42.673,
+      "ap_large": 61.016,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 50.123,
+          "ap_50": 74.833
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 17.858,
+          "ap_50": 40.872
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 39.074,
+          "ap_50": 59.746
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 39.752,
+          "ap_50": 61.788
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 77.393,
+          "ap_50": 87.002
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 55.804,
+          "ap_50": 69.562
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 59.26,
+          "ap_50": 64.508
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 15.613,
+          "ap_50": 29.06
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 17.423,
+          "ap_50": 37.387
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 16.272,
+          "ap_50": 27.123
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 58.461,
+          "ap_50": 77.95
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 55.343,
+          "ap_50": 61.859
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 48.131,
+          "ap_50": 57.543
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 19.809,
+          "ap_50": 29.067
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 42.409,
+          "ap_50": 51.877
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "v9t15-n32-r18-p3",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco15\\v9t15_n32_r18_p3_fused_int8_ppp_prot\\v9t15_n32_r18_p3_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t-c15",
+      "embedded_preprocess": true,
+      "letterbox_embedded": false,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 60.21,
+      "latency_p50_ms": 49.212,
+      "latency_p95_ms": 95.692,
+      "fps": 82.43,
+      "avg_cpu_pct": 392.17,
+      "cpu_sec_per_100_frames": 4.7578,
+      "peak_rss_mb": 649.56,
+      "disk_size_mb": 2.87,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 27031,
+      "map_50_95": 40.33,
+      "map_50": 56.83,
+      "ap_small": 22.581,
+      "ap_medium": 46.194,
+      "ap_large": 56.651,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 50.552,
+          "ap_50": 76.731
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 20.698,
+          "ap_50": 41.645
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 39.878,
+          "ap_50": 62.022
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 42.856,
+          "ap_50": 69.57
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 76.139,
+          "ap_50": 83.058
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 56.495,
+          "ap_50": 71.16
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 54.789,
+          "ap_50": 67.129
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 17.941,
+          "ap_50": 27.348
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 17.912,
+          "ap_50": 49.429
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 17.903,
+          "ap_50": 31.406
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 55.611,
+          "ap_50": 79.185
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 69.387,
+          "ap_50": 78.662
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 35.095,
+          "ap_50": 44.324
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 13.928,
+          "ap_50": 23.244
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 35.774,
+          "ap_50": 47.532
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "v9t15-n32-s9",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco15\\v9t15_n32_s9_fused_int8_ppp_prot\\v9t15_n32_s9_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t-c15",
+      "embedded_preprocess": true,
+      "letterbox_embedded": false,
+      "input_size": [
+        640,
+        640
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 58.515,
+      "latency_p50_ms": 47.741,
+      "latency_p95_ms": 93.172,
+      "fps": 84.83,
+      "avg_cpu_pct": 391.68,
+      "cpu_sec_per_100_frames": 4.6172,
+      "peak_rss_mb": 650.48,
+      "disk_size_mb": 2.86,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 27401,
+      "map_50_95": 41.054,
+      "map_50": 56.362,
+      "ap_small": 22.491,
+      "ap_medium": 45.164,
+      "ap_large": 56.644,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 50.329,
+          "ap_50": 75.822
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 19.093,
+          "ap_50": 36.319
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 38.2,
+          "ap_50": 59.733
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 43.804,
+          "ap_50": 69.534
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 74.993,
+          "ap_50": 86.466
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 51.535,
+          "ap_50": 65.661
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 52.625,
+          "ap_50": 60.56
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 18.429,
+          "ap_50": 27.963
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 21.88,
+          "ap_50": 44.264
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 17.7,
+          "ap_50": 29.823
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 55.588,
+          "ap_50": 78.441
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 74.835,
+          "ap_50": 79.373
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 45.708,
+          "ap_50": 56.457
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 13.993,
+          "ap_50": 25.437
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 37.102,
+          "ap_50": 49.58
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "v9t-sliced15-512",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco15\\v9t_sliced15_512_fused_int8_ppp_prot\\v9t_sliced15_512_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t",
+      "embedded_preprocess": true,
+      "letterbox_embedded": true,
+      "input_size": [
+        512,
+        512
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 42.027,
+      "latency_p50_ms": 35.926,
+      "latency_p95_ms": 62.771,
+      "fps": 116.65,
+      "avg_cpu_pct": 402.8,
+      "cpu_sec_per_100_frames": 3.4531,
+      "peak_rss_mb": 512.68,
+      "disk_size_mb": 3.39,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 31317,
+      "map_50_95": 40.993,
+      "map_50": 56.827,
+      "ap_small": 20.503,
+      "ap_medium": 47.064,
+      "ap_large": 64.056,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 49.684,
+          "ap_50": 73.768
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 23.446,
+          "ap_50": 47.229
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 34.163,
+          "ap_50": 56.028
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 47.492,
+          "ap_50": 78.978
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 72.511,
+          "ap_50": 83.168
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 52.298,
+          "ap_50": 65.535
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 57.412,
+          "ap_50": 67.48
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 18.861,
+          "ap_50": 27.602
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 13.731,
+          "ap_50": 38.203
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 14.291,
+          "ap_50": 25.548
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 62.041,
+          "ap_50": 86.422
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 74.01,
+          "ap_50": 81.436
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 36.29,
+          "ap_50": 42.465
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 16.578,
+          "ap_50": 27.202
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 42.082,
+          "ap_50": 51.339
+        }
+      },
+      "compare_to": null
+    },
+    {
+      "name": "v9t-sliced15-480",
+      "model_xml": "D:\\projects\\YOLO\\exports\\coco15\\v9t_sliced15_480_fused_int8_ppp_prot\\v9t_sliced15_480_fused_int8_ppp_prot.xml",
+      "device": "CPU",
+      "precision": "INT8",
+      "model_variant": "v9-t",
+      "embedded_preprocess": true,
+      "letterbox_embedded": true,
+      "input_size": [
+        480,
+        480
+      ],
+      "threads": 4,
+      "async_requests": 4,
+      "num_streams": 4,
+      "performance_hint": "THROUGHPUT",
+      "core_limit": null,
+      "warmup": 30,
+      "iters": 200,
+      "latency_mean_ms": 34.087,
+      "latency_p50_ms": 28.791,
+      "latency_p95_ms": 51.644,
+      "fps": 142.42,
+      "avg_cpu_pct": 402.78,
+      "cpu_sec_per_100_frames": 2.8281,
+      "peak_rss_mb": 510.16,
+      "disk_size_mb": 3.38,
+      "evaluated_images": 500,
+      "evaluated_classes": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "cell phone"
+      ],
+      "detections": 30138,
+      "map_50_95": 39.069,
+      "map_50": 54.955,
+      "ap_small": 16.282,
+      "ap_medium": 46.205,
+      "ap_large": 63.064,
+      "per_class_ap": {
+        "person": {
+          "category_id": 1,
+          "ap_50_95": 47.979,
+          "ap_50": 71.651
+        },
+        "bicycle": {
+          "category_id": 2,
+          "ap_50_95": 19.016,
+          "ap_50": 46.148
+        },
+        "car": {
+          "category_id": 3,
+          "ap_50_95": 33.186,
+          "ap_50": 54.723
+        },
+        "motorcycle": {
+          "category_id": 4,
+          "ap_50_95": 46.248,
+          "ap_50": 75.041
+        },
+        "airplane": {
+          "category_id": 5,
+          "ap_50_95": 64.908,
+          "ap_50": 76.54
+        },
+        "bus": {
+          "category_id": 6,
+          "ap_50_95": 46.905,
+          "ap_50": 63.208
+        },
+        "train": {
+          "category_id": 7,
+          "ap_50_95": 54.722,
+          "ap_50": 64.206
+        },
+        "truck": {
+          "category_id": 8,
+          "ap_50_95": 17.097,
+          "ap_50": 26.665
+        },
+        "boat": {
+          "category_id": 9,
+          "ap_50_95": 13.996,
+          "ap_50": 37.461
+        },
+        "traffic light": {
+          "category_id": 10,
+          "ap_50_95": 12.12,
+          "ap_50": 23.719
+        },
+        "fire hydrant": {
+          "category_id": 11,
+          "ap_50_95": 61.411,
+          "ap_50": 83.65
+        },
+        "stop sign": {
+          "category_id": 13,
+          "ap_50_95": 69.261,
+          "ap_50": 75.874
+        },
+        "parking meter": {
+          "category_id": 14,
+          "ap_50_95": 39.507,
+          "ap_50": 45.809
+        },
+        "bench": {
+          "category_id": 15,
+          "ap_50_95": 16.348,
+          "ap_50": 27.256
+        },
+        "cell phone": {
+          "category_id": 77,
+          "ap_50_95": 43.339,
+          "ap_50": 52.366
+        }
+      },
+      "compare_to": null
+    }
+  ],
+  "comparisons": [
+    {
+      "candidate": "v9t-fused-int8-80",
+      "baseline": "v9t-fused-fp16",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": -0.022,
+        "map_50_delta_pp": 0.177,
+        "ap_small_delta_pp": -1.488,
+        "latency_p95_reduction_pct": 52.71,
+        "cpu_sec_per_100_reduction_pct": 56.98,
+        "peak_rss_pct_of_baseline": 105.87
+      },
+      "failed_criteria": [
+        "AP_small delta -1.488% < -1.000%"
+      ]
+    },
+    {
+      "candidate": "v9t-sliced15-640-static",
+      "baseline": "v9t-fused-fp16",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": -0.022,
+        "map_50_delta_pp": 0.177,
+        "ap_small_delta_pp": -1.488,
+        "latency_p95_reduction_pct": 54.54,
+        "cpu_sec_per_100_reduction_pct": 58.64,
+        "peak_rss_pct_of_baseline": 103.21
+      },
+      "failed_criteria": [
+        "AP_small delta -1.488% < -1.000%"
+      ]
+    },
+    {
+      "candidate": "v9t-sliced15-640-vm",
+      "baseline": "v9t-fused-fp16",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": -0.109,
+        "map_50_delta_pp": -0.868,
+        "ap_small_delta_pp": 0.377,
+        "latency_p95_reduction_pct": 47.3,
+        "cpu_sec_per_100_reduction_pct": 53.06,
+        "peak_rss_pct_of_baseline": 129.52
+      },
+      "failed_criteria": [
+        "Peak RSS 129.5% of baseline > 115.0%"
+      ]
+    },
+    {
+      "candidate": "v9t15-n32-r18-p3",
+      "baseline": "v9t-fused-fp16",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": -0.627,
+        "map_50_delta_pp": 0.617,
+        "ap_small_delta_pp": -2.881,
+        "latency_p95_reduction_pct": 54.63,
+        "cpu_sec_per_100_reduction_pct": 59.51,
+        "peak_rss_pct_of_baseline": 127.54
+      },
+      "failed_criteria": [
+        "mAP@0.5:0.95 delta -0.627% < -0.500%",
+        "AP_small delta -2.881% < -1.000%",
+        "Peak RSS 127.5% of baseline > 115.0%"
+      ]
+    },
+    {
+      "candidate": "v9t15-n32-s9",
+      "baseline": "v9t-fused-fp16",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": 0.097,
+        "map_50_delta_pp": 0.149,
+        "ap_small_delta_pp": -2.971,
+        "latency_p95_reduction_pct": 55.83,
+        "cpu_sec_per_100_reduction_pct": 60.7,
+        "peak_rss_pct_of_baseline": 127.72
+      },
+      "failed_criteria": [
+        "AP_small delta -2.971% < -1.000%",
+        "Peak RSS 127.7% of baseline > 115.0%"
+      ]
+    },
+    {
+      "candidate": "v9t-sliced15-512",
+      "baseline": "v9t-fused-fp16",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": 0.036,
+        "map_50_delta_pp": 0.614,
+        "ap_small_delta_pp": -4.959,
+        "latency_p95_reduction_pct": 70.24,
+        "cpu_sec_per_100_reduction_pct": 70.61,
+        "peak_rss_pct_of_baseline": 100.66
+      },
+      "failed_criteria": [
+        "AP_small delta -4.959% < -1.000%"
+      ]
+    },
+    {
+      "candidate": "v9t-sliced15-480",
+      "baseline": "v9t-fused-fp16",
+      "verdict": "ROLLBACK (Keep Vanilla)",
+      "passed": false,
+      "deltas": {
+        "map_50_95_delta_pp": -1.888,
+        "map_50_delta_pp": -1.258,
+        "ap_small_delta_pp": -9.18,
+        "latency_p95_reduction_pct": 75.52,
+        "cpu_sec_per_100_reduction_pct": 75.93,
+        "peak_rss_pct_of_baseline": 100.17
+      },
+      "failed_criteria": [
+        "mAP@0.5:0.95 delta -1.888% < -0.500%",
+        "AP_small delta -9.180% < -1.000%"
+      ]
+    }
+  ]
+}
