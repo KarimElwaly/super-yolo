@@ -1,0 +1,8 @@
+path: data/arabic_lpr_coco
+train: train
+validation: val
+class_num: 30
+class_list: ['1', '2', '3', '4', '5', '6', '7', 7aah, '8', '9', Beh, Een, F, Heeh,
+  Kaaf, Laam, License Plate, Meem, Noon, Q, R, Saad, Seen, Taa, Wow, Yeeh, alef, car,
+  daal, geem]
+auto_download: null

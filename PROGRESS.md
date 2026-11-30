@@ -262,3 +262,21 @@ Environment: `.venv` (Python 3.11.9, Windows PowerShell 5.1)
     - Lightning `precision="16-mixed"` truncated box/score tensors inside `ValidateModel.validation_step` (`-12.65 pp` false metric drop); fixed via `torch.amp.autocast(enabled=False)` around float32 decode/loss.
     - Pruning `0..8` stem (`0.conv 16->8`) blocked recovery; pruning fine-grid `P3 (layer 15)` hurt `AP_small`; added `--protect-stem-layers 9 --protect-layers 15,29` and dynamic `_measure_tagged_channels()` for pruned KD alignment.
     - Multi-epoch Windows `spawn` DataLoader pipe failures fixed via `persistent_workers` + `prefetch_factor` (`bs=48` saturates RTX 5080 16 GiB VRAM without WDDM shared-memory spill seen at `bs=64`).
+- [x] **Phase 12: Arabic / Egyptian License Plate Recognition (LPR) Fine-Tuning (`v9-t` / `v9-s` / `v9-m`) & GPU Benchmark**
+  - **Status:** `[x] Done`
+  - **Key files created/modified:**
+    - `yolo/config/dataset/arabic_lpr.yaml` (30-class Arabic/Egyptian LPR dataset config pointing to `data/arabic_lpr_coco`: `22,825` train / `776` val hardlinked images, `170,927` train / `5,694` val boxes)
+    - `yolo/config/task/train.yaml`, `yolo/lazy.py` (added opt-in `early_stopping_patience: 0` & `early_stopping_min_delta: 0.0001` monitoring `PyCOCO/AP @ .5:.95`)
+    - `scripts/eval_lpr_gpu.py`, `tests/test_lpr_eval.py` (GPU COCOeval 30-class evaluator, Egyptian plate sequence decoder with L→R digits / R→L Arabic letters & cross-class character NMS, GPU latency/VRAM profiler, side-by-side comparison renderer, and 4 unit/CLI tests)
+    - `lpr_benchmark_gpu.md`, `lpr_benchmark_gpu.json` (full 3-model RTX 5080 evaluation report + 8 visual comparisons in ignored `tmp/lpr_eval_vis/`)
+  - **Verification command(s) & output:**
+    - `scripts/check_licenses.py` -> `Scanned 114 installed packages. PASSED: All 114 packages are compliant (0 GPL/AGPL, 0 banned packages).`
+    - `.venv\Scripts\python.exe -m pytest tests/test_lpr_eval.py tests/test_cpu_upgrade_plan.py tests/test_upgrade_smoke.py tests/test_model tests/test_utils tests/test_tools -v -p no:cacheprovider` -> **`83 passed`**.
+    - **Training (`640x640`, `max_epochs=200`, `EarlyStopping(patience=30)`, `Mosaic=0`, `RandomCrop=0`, `lr=0.008`, no `HorizontalFlip`, RTX 5080 GPU):**
+      - `lpr_v9t_200ep` (`bs=32/eq64`): partial load `1704/1776`; peaked Ep 15 (`64.96%` AP@0.5:0.95 / `95.45%` AP@0.5), stopped Ep 45 → `runs/train/lpr_v9t_200ep/checkpoints/best-epoch=15.ckpt` (`32.10 MB`).
+      - `lpr_v9s_200ep` (`bs=24/eq48`): partial load `1764/1776`; peaked Ep 15 (`65.66%` AP@0.5:0.95 / `96.09%` AP@0.5), stopped Ep 45 → `runs/train/lpr_v9s_200ep/checkpoints/best-epoch=15.ckpt` (`113.47 MB`).
+      - `lpr_v9m_200ep` (`bs=16/eq32`): partial load `1404/1416`; peaked Ep 12 (`66.67%` AP@0.5:0.95 / `96.31%` AP@0.5), stopped Ep 42 → `runs/train/lpr_v9m_200ep/checkpoints/best-epoch=12.ckpt` (`376.99 MB`).
+    - **Full GPU Evaluation (`scripts/eval_lpr_gpu.py`, `cuda:0` RTX 5080, FP16, aux-stripped + RepConv-fused, `776` val images, `warmup=50`, `iters=200`):**
+      - `v9-t` (`1.89M` params): `64.61%` mAP@0.5:0.95, `95.50%` mAP@0.5, `50.80%` AP_small, `83.23%` Plate Exact@0.25 (`83.74%` @0.20), `95.08%` Char Acc, `64.9 FPS` (`15.41 ms` bs1) / `1031.0 FPS` (`bs=16`), `267.5 MB` Peak VRAM.
+      - `v9-s` (`7.10M` params): `65.42%` mAP@0.5:0.95, `96.05%` mAP@0.5, `53.38%` AP_small, `84.65%` Plate Exact@0.25 (`85.16%` @0.20), `95.49%` Char Acc, `65.6 FPS` (`15.24 ms` bs1) / `894.2 FPS` (`bs=16`), `471.8 MB` Peak VRAM.
+      - `v9-m` (`19.96M` params): **`66.61%` mAP@0.5:0.95**, **`96.28%` mAP@0.5**, **`55.48%` AP_small**, **`86.97%` Plate Exact@0.25 (`87.35%` @0.35)**, **`96.37%` Char Acc**, `88.7 FPS` (`11.27 ms` bs1) / `473.6 FPS` (`bs=16`), `847.5 MB` Peak VRAM.

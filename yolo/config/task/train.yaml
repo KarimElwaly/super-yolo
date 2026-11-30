@@ -60,6 +60,8 @@ close_mosaic: 0 # Set e.g. 15 to disable Mosaic/MixUp during final N epochs
 multi_scale: false # Set true to jitter image_size (+/-20%, multiples of 32) per epoch
 multi_scale_range: [0.8, 1.2]
 val_interval: 1 # Run validation every N epochs during training
+early_stopping_patience: 0 # Set > 0 (e.g. 30) to stop if PyCOCO/AP @ .5:.95 stalls for N validations
+early_stopping_min_delta: 0.0001
 
 distill:
   enabled: false

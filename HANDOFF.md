@@ -33,13 +33,20 @@ Isolated Environment: `.venv` (Python 3.11.9, MIT/Apache-2.0/BSD-clean)
 - [scripts/benchmark_compare.py](scripts/benchmark_compare.py) — Isolated worker A/B benchmark suite (`pycocotools` mAP, latency Mean/P50/P95/FPS, `psutil` CPU % & CPU-seconds/100f, Peak RSS, disk size, and `PASS (Adopt Upgraded)` / `ROLLBACK (Keep Vanilla)` gate).
 - [tests/test_upgrade_smoke.py](tests/test_upgrade_smoke.py), [tests/test_cpu_upgrade_plan.py](tests/test_cpu_upgrade_plan.py) — End-to-end smoke suite (14 parametrized cases) plus 15-class/pruning/KD/OpenVINO/FP32-AMP unit and integration tests.
 - [yolo/config/model/v9-t-c15.yaml](yolo/config/model/v9-t-c15.yaml), [yolo/config/dataset/coco15.yaml](yolo/config/dataset/coco15.yaml), [scripts/init_subset_head.py](scripts/init_subset_head.py) — 15-class COCO config, BN-gamma × L1 head warm-start script, stem/layer-protected pruning (`--protect-stem-layers`, `--protect-layers`), and auxiliary-stripped foreground-logit `v9-c` KD.
+
+### Arabic / Egyptian LPR Fine-Tuning & GPU Evaluation (Phase 12)
+- [yolo/config/dataset/arabic_lpr.yaml](yolo/config/dataset/arabic_lpr.yaml) — 30-class Arabic/Egyptian license plate & character detection config (`data/arabic_lpr_coco`).
+- [yolo/config/task/train.yaml](yolo/config/task/train.yaml), [yolo/lazy.py](yolo/lazy.py) — Opt-in `early_stopping_patience` (`0` default = off) & `early_stopping_min_delta` (`0.0001`) wired to `EarlyStopping` on `PyCOCO/AP @ .5:.95`.
+- [scripts/eval_lpr_gpu.py](scripts/eval_lpr_gpu.py), [tests/test_lpr_eval.py](tests/test_lpr_eval.py) — Unified GPU evaluator (30-class COCOeval, Egyptian plate reader sorting digits L→R and letters R→L with cross-class character NMS, GPU latency/VRAM benchmarking, visual comparison overlays) plus unit/CLI tests.
+- [lpr_benchmark_gpu.md](lpr_benchmark_gpu.md), [lpr_benchmark_gpu.json](lpr_benchmark_gpu.json) — Final `v9-t` / `v9-s` / `v9-m` GPU comparison report.
 - [.gitignore](.gitignore), [PROGRESS.md](PROGRESS.md) — Excludes `.venv/`, `data/`, `weights/`, `exports/`, `tmp/`, `runs/`, and checkpoints; tracks phase-by-phase progress and commit hashes.
 
 ---
 
 ## 2. Verification Results
 
-- **License Audit:** `.venv\Scripts\python.exe scripts/check_licenses.py` -> exited `0` (`Scanned 109 installed packages. PASSED: All 109 packages are compliant (0 GPL/AGPL, 0 banned packages).`).
+- **License Audit:** `.venv\Scripts\python.exe scripts/check_licenses.py` -> exited `0` (`Scanned 114 installed packages. PASSED: All 114 packages are compliant (0 GPL/AGPL, 0 banned packages).`).
+- **Combined Test Suite (Phase 12):** `.venv\Scripts\python.exe -m pytest tests/test_lpr_eval.py tests/test_cpu_upgrade_plan.py tests/test_upgrade_smoke.py tests/test_model tests/test_utils tests/test_tools -v -p no:cacheprovider` -> **`83 passed`** (0 failed).
 - **End-to-End Smoke Suite:** `.venv\Scripts\python.exe -m pytest tests/test_upgrade_smoke.py -v -p no:cacheprovider` -> **`14 passed`** (8 test functions / 14 parametrized cases, 0 failed).
 - **Upstream Baseline Unit Tests:** `.venv\Scripts\python.exe -m pytest tests/test_model tests/test_utils tests/test_tools/test_data_augmentation.py tests/test_tools/test_loss_functions.py -v -p no:cacheprovider` -> **`43 passed`** (0 failed).
 
@@ -116,6 +123,44 @@ Sources: [benchmark_report_phase0_phase1_coco15.md](benchmark_report_phase0_phas
 .venv\Scripts\python.exe inference\demo_stream_count.py `
   --model-xml exports\coco15\v9t15_n32_r18_p3_fused_int8_ppp_prot\v9t15_n32_r18_p3_fused_int8_ppp_prot.xml `
   --source input.mp4 --threads 4 --async-requests 4 --no-zones --output out_fast.mp4
+```
+
+---
+
+## 3.6. Arabic / Egyptian LPR Fine-Tuning & GPU Evaluation (Phase 12)
+
+Dataset: `C:\Users\gpuUser\Documents\defectsfinetune\datasets\nn-lx8xc-grkok-1` converted via `scripts/convert_yolo_to_coco.py` (hardlinked into `data/arabic_lpr_coco`, [yolo/config/dataset/arabic_lpr.yaml](yolo/config/dataset/arabic_lpr.yaml)): `30` classes (`1..9`, Arabic letters `alef`..`Yeeh`, `License Plate`, `car`), `22,825` train images (`170,927` boxes) / `776` validation images (`5,694` boxes).
+
+Training settings (`640x640`, RTX 5080 GPU): `max_epochs=200`, `EarlyStopping(patience=30, min_delta=0.0001)` on `PyCOCO/AP @ .5:.95`, `Mosaic=0`, `RandomCrop=0`, `lr=0.008`, `HorizontalFlip` disabled (preserves glyph orientation).
+
+- **Converged Checkpoints (all triggered `EarlyStopping(patience=30)`):**
+  - `v9-t`: best at Epoch 15 (`64.96%` AP@0.5:0.95 / `95.45%` AP@0.5), stopped Epoch 45 -> `runs/train/lpr_v9t_200ep/checkpoints/best-epoch=15.ckpt` (`32.10 MB`)
+  - `v9-s`: best at Epoch 15 (`65.66%` AP@0.5:0.95 / `96.09%` AP@0.5), stopped Epoch 45 -> `runs/train/lpr_v9s_200ep/checkpoints/best-epoch=15.ckpt` (`113.47 MB`)
+  - `v9-m`: best at Epoch 12 (`66.67%` AP@0.5:0.95 / `96.31%` AP@0.5), stopped Epoch 42 -> `runs/train/lpr_v9m_200ep/checkpoints/best-epoch=12.ckpt` (`376.99 MB`)
+
+### GPU Evaluation (`cuda:0`, `NVIDIA GeForce RTX 5080`, `FP16`, Aux-Stripped + RepConv-Fused, `776` Val Images)
+Source report: [lpr_benchmark_gpu.md](lpr_benchmark_gpu.md) ([JSON](lpr_benchmark_gpu.json))
+
+| Model | Params (M) | Ckpt (MB) | mAP@0.5:0.95 | mAP@0.5 | AP_small | Plate Exact@0.25 | Plate Exact (Best) | Char Acc (1-CER) | bs1 Mean (ms) | bs1 FPS | bs16 FPS | Peak VRAM (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `v9-t` | 1.89 | 32.10 | 64.61% | 95.50% | 50.80% | 83.23% | 83.74% (`@0.20`) | 95.08% | 15.41 | 64.9 | **1031.0** | 267.5 |
+| `v9-s` | 7.10 | 113.47 | 65.42% | 96.05% | 53.38% | 84.65% | 85.16% (`@0.20`) | 95.49% | 15.24 | 65.6 | 894.2 | 471.8 |
+| **`v9-m`** | **19.96** | **376.99** | **66.61%** | **96.28%** | **55.48%** | **86.97%** | **87.35% (`@0.35`)** | **96.37%** | **11.27** | **88.7** | 473.6 | 847.5 |
+
+### Re-Run Evaluation or Export to OpenVINO Later
+```powershell
+# Re-run full 3-model GPU evaluation + side-by-side visuals:
+.\.venv\Scripts\python.exe scripts/eval_lpr_gpu.py `
+  --models "v9-t=v9-t:runs/train/lpr_v9t_200ep" "v9-s=v9-s:runs/train/lpr_v9s_200ep" "v9-m=v9-m:runs/train/lpr_v9m_200ep" `
+  --dataset yolo/config/dataset/arabic_lpr.yaml --device cuda --fp16 --batch-size 16 --warmup 50 --iters 200 `
+  --vis-dir tmp/lpr_eval_vis --vis-samples 8 --output-md lpr_benchmark_gpu.md --output-json lpr_benchmark_gpu.json
+
+# Future CPU/OpenVINO INT8 export (example for v9-s; swap model/weights/name for v9-t or v9-m):
+.\.venv\Scripts\python.exe scripts/export_openvino.py `
+  --model v9-s --weights runs/train/lpr_v9s_200ep/checkpoints/best-epoch=15.ckpt `
+  --dataset yolo/config/dataset/arabic_lpr.yaml --imgsz 640 `
+  --int8 --calib-dir data/arabic_lpr_coco/images/train --calib-samples 500 `
+  --protect-heads --embed-preprocess --output-dir exports/lpr/v9s_int8_ppp --name v9s_int8_ppp
 ```
 
 ---

@@ -4,7 +4,7 @@ from pathlib import Path
 import hydra
 import torch
 from lightning import Trainer
-from lightning.pytorch.callbacks import ModelCheckpoint
+from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 
 project_root = Path(__file__).resolve().parent.parent
 sys.path.append(str(project_root))
@@ -40,6 +40,19 @@ def main(cfg: Config):
                 save_on_train_epoch_end=False,
             )
         )
+    if cfg.task.task == "train":
+        patience = int(getattr(cfg.task, "early_stopping_patience", 0) or 0)
+        if patience > 0:
+            min_delta = float(getattr(cfg.task, "early_stopping_min_delta", 1e-4) or 0.0)
+            callbacks.append(
+                EarlyStopping(
+                    monitor="PyCOCO/AP @ .5:.95",
+                    mode="max",
+                    patience=patience,
+                    min_delta=min_delta,
+                    verbose=True,
+                )
+            )
 
     trainer = Trainer(
         accelerator=getattr(cfg, "accelerator", "auto"),
