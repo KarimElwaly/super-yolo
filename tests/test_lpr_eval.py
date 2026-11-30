@@ -219,3 +219,122 @@ def test_lazy_early_stopping_patience_wiring():
     assert EarlyStopping is not None
     assert callable(lazy_main)
     assert callable(setup)
+
+
+def test_demo_lpr_video_grouping_and_stage2_zoom():
+    import cv2
+    from inference.demo_lpr_video import (
+        draw_egyptian_plate_overlay,
+        group_detections_by_plate,
+        load_arabic_font,
+    )
+
+    frame = np.zeros((240, 320, 3), dtype=np.uint8)
+    # Full-frame pass finds only License Plate box (triggers Stage-2 zoom)
+    boxes = np.array([[100.0, 100.0, 220.0, 140.0]], dtype=np.float32)
+    cids = np.array([LPR_CLASSES.index("License Plate")], dtype=np.int64)
+    scores = np.array([0.88], dtype=np.float32)
+
+    zoom_calls = []
+
+    def fake_zoom(crop_bgr):
+        zoom_calls.append(crop_bgr.shape)
+        # Inside crop: digits '4','5' on left, letters 'r','wow','alef' left-to-right on right (RTL 'alef wow r')
+        z_boxes = np.array(
+            [
+                [15, 10, 25, 35],   # 4
+                [30, 10, 40, 35],   # 5
+                [60, 10, 72, 35],   # R (leftmost letter)
+                [76, 10, 88, 35],   # Wow (middle)
+                [92, 10, 104, 35],  # alef (rightmost)
+            ],
+            dtype=np.float32,
+        )
+        z_cids = np.array(
+            [
+                LPR_CLASSES.index("4"),
+                LPR_CLASSES.index("5"),
+                LPR_CLASSES.index("R"),
+                LPR_CLASSES.index("Wow"),
+                LPR_CLASSES.index("alef"),
+            ],
+            dtype=np.int64,
+        )
+        z_scores = np.array([0.9, 0.85, 0.8, 0.82, 0.87], dtype=np.float32)
+        return z_boxes, z_cids, z_scores
+
+    grouped, zoom_count = group_detections_by_plate(
+        boxes, cids, scores, LPR_CLASSES, frame_bgr=frame, zoom_predict_fn=fake_zoom
+    )
+    assert zoom_count == 1
+    assert len(zoom_calls) == 1
+    assert len(grouped) == 1
+    assert grouped[0]["text"] == "٤٥  ر و أ"
+    assert grouped[0]["canonical"] == "٤٥ | أ و ر"
+
+    rendered = draw_egyptian_plate_overlay(frame.copy(), grouped[0]["box"], grouped[0]["text"], load_arabic_font(20))
+    assert rendered.shape == frame.shape
+    assert np.any(rendered != 0)
+
+
+def test_demo_lpr_video_cli_e2e_cpu(tmp_path):
+    import cv2
+    from inference.demo_lpr_video import main as demo_lpr_main
+
+    video_path = tmp_path / "mini_lpr.mp4"
+    writer = cv2.VideoWriter(str(video_path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (128, 128))
+    for i in range(3):
+        frame = np.full((128, 128, 3), 40 * (i + 1), dtype=np.uint8)
+        writer.write(frame)
+    writer.release()
+
+    ds_yaml = tmp_path / "arabic_lpr.yaml"
+    ds_yaml.write_text(
+        json.dumps(
+            {
+                "path": tmp_path.as_posix(),
+                "train": "train",
+                "validation": "val",
+                "class_num": 30,
+                "class_list": LPR_CLASSES,
+                "auto_download": None,
+            }
+        ),
+        encoding="utf-8",
+    )
+    cfg = OmegaConf.load(project_root / "yolo" / "config" / "model" / "v9-t.yaml")
+    model = create_model(cfg, weight_path=None, class_num=30).eval()
+    ckpt_path = tmp_path / "v9t_lpr.ckpt"
+    torch.save({"state_dict": {f"ema.model.{k}": v for k, v in model.model.state_dict().items()}}, ckpt_path)
+
+    out_dir = tmp_path / "out"
+    stats_json = tmp_path / "stats.json"
+    rc = demo_lpr_main(
+        [
+            "--model",
+            "v9-t",
+            "--weights",
+            str(ckpt_path),
+            "--source",
+            str(video_path),
+            "--dataset",
+            str(ds_yaml),
+            "--output-dir",
+            str(out_dir),
+            "--output-name",
+            "mini_out.mp4",
+            "--imgsz",
+            "128",
+            "--zoom-imgsz",
+            "128",
+            "--device",
+            "cpu",
+            "--no-fp16",
+            "--stats-json",
+            str(stats_json),
+        ]
+    )
+    assert rc == 0
+    assert (out_dir / "mini_out.mp4").is_file()
+    stats = json.loads(stats_json.read_text(encoding="utf-8"))
+    assert stats["processed_frames"] == 3
