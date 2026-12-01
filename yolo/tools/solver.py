@@ -182,7 +182,7 @@ class TrainModel(ValidateModel):
             composer = getattr(dataset, "transform", None)
             if composer is not None and hasattr(composer, "transforms"):
                 for t in composer.transforms:
-                    if t.__class__.__name__ in {"Mosaic", "MixUp", "RandomCrop"} and hasattr(t, "prob"):
+                    if t.__class__.__name__ in {"Mosaic", "MixUp", "RandomCrop", "RandomScaleAffine"} and hasattr(t, "prob"):
                         t.prob = 0.0
                 self._mosaic_closed = True
                 logger.info(f":broom: Closed Mosaic/MixUp/RandomCrop augmentations at epoch {self.current_epoch}")

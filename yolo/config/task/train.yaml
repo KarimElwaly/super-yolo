@@ -34,6 +34,7 @@ loss:
     DFLoss: 1.5
   aux:
     0.25
+  label_smoothing: 0.0
   matcher:
     iou: CIoU
     topk: 10

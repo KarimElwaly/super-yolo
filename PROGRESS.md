@@ -280,3 +280,28 @@ Environment: `.venv` (Python 3.11.9, Windows PowerShell 5.1)
       - `v9-t` (`1.89M` params): `64.61%` mAP@0.5:0.95, `95.50%` mAP@0.5, `50.80%` AP_small, `83.23%` Plate Exact@0.25 (`83.74%` @0.20), `95.08%` Char Acc, `64.9 FPS` (`15.41 ms` bs1) / `1031.0 FPS` (`bs=16`), `267.5 MB` Peak VRAM.
       - `v9-s` (`7.10M` params): `65.42%` mAP@0.5:0.95, `96.05%` mAP@0.5, `53.38%` AP_small, `84.65%` Plate Exact@0.25 (`85.16%` @0.20), `95.49%` Char Acc, `65.6 FPS` (`15.24 ms` bs1) / `894.2 FPS` (`bs=16`), `471.8 MB` Peak VRAM.
       - `v9-m` (`19.96M` params): **`66.61%` mAP@0.5:0.95**, **`96.28%` mAP@0.5**, **`55.48%` AP_small**, **`86.97%` Plate Exact@0.25 (`87.35%` @0.35)**, **`96.37%` Char Acc**, `88.7 FPS` (`11.27 ms` bs1) / `473.6 FPS` (`bs=16`), `847.5 MB` Peak VRAM.
+
+- [x] **Phase 13: Arabic / Egyptian LPR v2 Upgrades (`Mosaic`, `MixUp`, `RandomScaleAffine`, `ColorJitterHSV`, `CosineAnnealingLR`, `label_smoothing`, `v9-s-p2` / `v9-m-p2` & KD)**
+  - **Status:** `[x] Done`
+  - **Key files created/modified:**
+    - `yolo/config/config.py`, `yolo/config/task/train.yaml`, `yolo/tools/loss_functions.py` (flexible `data_augment` dict config and opt-in `loss.label_smoothing: 0.0` with positive-only BCE smoothing)
+    - `yolo/tools/data_augmentation.py` (added `ColorJitterHSV`, LPR-safe `RandomScaleAffine` with 4-corner clip & area survival filter, `Mosaic` bilinear resampling, and `MixUp` variable-resolution resize + dict config support)
+    - `yolo/utils/model_utils.py` (`create_scheduler` support for `CosineAnnealingLR`), `yolo/tools/solver.py` (`close_mosaic` extended to `{"Mosaic", "MixUp", "RandomCrop", "RandomScaleAffine"}`), `yolo/model/yolo.py` (`_extract_state_dict()` EMA preference)
+    - `yolo/config/model/v9-s-p2.yaml`, `yolo/config/model/v9-m-p2.yaml` (additive stride-4 `P2` architectures `[4, 8, 16, 32]` with `SiLU`)
+    - `tests/test_lpr_eval.py` (added 5 unit tests covering HSV/scale-affine, cosine LR + BCE label smoothing, `MixUp` size mismatch, `v9-s-p2` build/transfer, and `v9-m-p2` build/transfer)
+    - `lpr_benchmark_gpu_v2.md`, `lpr_benchmark_gpu_v2.json`, `lpr_comparison_v9_v2_vs_yolo26.md`
+  - **Verification command(s) & output:**
+    - `scripts/check_licenses.py` -> `Scanned 114 installed packages. PASSED: All 114 packages are compliant (0 GPL/AGPL, 0 banned packages).`
+    - `.venv\Scripts\python.exe -m pytest tests\test_lpr_eval.py tests\test_cpu_upgrade_plan.py tests\test_upgrade_smoke.py tests\test_model tests\test_utils tests\test_tools\test_data_augmentation.py tests\test_tools\test_loss_functions.py tests\test_tools\test_data_loader.py -v -p no:cacheprovider` -> **`79 passed`** (in `78.71s`; `tests/test_tools/test_dataset_preparation.py::test_prepare_weight` omitted as network download test).
+    - **Retrained Checkpoints (`640x640`, `CosineAnnealingLR`, `Mosaic=0.5`, `RandomScaleAffine=0.6`, `MixUp(0.10–0.15, alpha=32)`, `ColorJitterHSV=0.6`, `multi_scale=True`, `close_mosaic=6–7`, no `HorizontalFlip`):**
+      - `lpr_v9m_v2` (`22 ep`, `close_mosaic=6`, `ls=0.05`) -> `runs/train/lpr_v9m_v2/checkpoints/best-epoch=19.ckpt` (`66.95%` mAP / `97.08%` AP50 / `90.19%` Plate Exact)
+      - `lpr_v9s_p2_kd_v2` (`28 ep`, `v9-m` v2 KD, `ls=0.05`) -> `runs/train/lpr_v9s_p2_kd_v2/checkpoints/best-epoch=27.ckpt` (**`67.28%` mAP / `97.40%` AP50 / `59.95%` AP_small** / `89.55%` Plate Exact / `97.91%` Char Acc)
+      - `lpr_v9s_kd_v2` (`22 ep`, `v9-m` v2 KD, `ls=0.05`) -> `runs/train/lpr_v9s_kd_v2/checkpoints/best-epoch=18.ckpt` (`66.87%` mAP / `96.86%` AP50 / `86.45%` Plate Exact)
+      - `lpr_v9t_kd_v2` (`22 ep`, `v9-m` v2 KD, `ls=0.05`) -> `runs/train/lpr_v9t_kd_v2/checkpoints/best-epoch=21.ckpt` (`66.21%` mAP / `96.23%` AP50 / `86.58%` Plate Exact / `96.27%` Char Acc)
+      - `lpr_v9m_p2_kd_v2` (`28 ep`, `v9-s-p2` v2 4-scale KD, `ls=0.03`) -> `runs/train/lpr_v9m_p2_kd_v2/checkpoints/last.ckpt` (`67.04%` mAP / `97.05%` AP50 / **`60.02%` AP_small** / **`91.48%` Plate Exact (`@0.35`, `91.23%` `@0.25`)** / **`98.05%` Char Acc**)
+    - **`carplates.MOV` Video Demo (`1834` frames, `plate_zoom=True`, `FP16`):** `lpr_v9s_p2_v2` jumped from `394 -> 753` detections (`314 -> 745` decoded frames, `+137%`), `lpr_v9m_p2_v2` jumped from `433 -> 782` detections (`430 -> 760` decoded frames, `+77%`, `340` unique readings).
+  - **Repo-specific findings & notes:**
+    - `MixUp` crashed when mixing `Mosaic`-sized `(640, 640)` images with raw `(416, 416)` dataset samples (`RuntimeError` shape mismatch); fixed cleanly by resizing `image2` to `image.size` when sizes differ (preserving normalized `[0, 1]` boxes).
+    - On Windows (`spawn`), `cpu_num=8` + `bs=24` + `prefetch_factor=4` with `persistent_workers=False` exceeded the Windows virtual commit cap (`64.22 GB`) and thrashed physical RAM (`39.04 GB`); lowering to `cpu_num=4` + `prefetch_factor=2` kept ~20 GB RAM free across all subsequent runs.
+    - Hydrated CLI paths containing `=` (such as `best-epoch=15.ckpt`) require escaped double quotes inside PowerShell 5.1 (`'weight=\"runs/.../best-epoch=15.ckpt\"'`), and `CosineAnnealingLR` keys (`T_max`, `eta_min`) require `+task.scheduler.args.T_max=...`.
+

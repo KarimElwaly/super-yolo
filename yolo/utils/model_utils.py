@@ -170,7 +170,18 @@ def create_scheduler(optimizer: Optimizer, schedule_cfg: SchedulerConfig) -> _LR
         An instance of the scheduler configured according to the provided settings.
     """
     scheduler_class: Type[_LRScheduler] = getattr(torch.optim.lr_scheduler, schedule_cfg.type)
-    schedule = scheduler_class(optimizer, **schedule_cfg.args)
+    wepoch = int(getattr(schedule_cfg.warmup, "epochs", 0)) if hasattr(schedule_cfg, "warmup") else 0
+    raw_args = dict(schedule_cfg.args or {})
+    if schedule_cfg.type == "CosineAnnealingLR":
+        total_iters = int(raw_args.get("T_max") or raw_args.get("total_iters") or 100)
+        sched_kwargs = {
+            "T_max": max(1, total_iters - max(0, wepoch - 1)) if hasattr(schedule_cfg, "warmup") else max(1, total_iters),
+            "eta_min": float(raw_args.get("eta_min", 1e-4)),
+        }
+        schedule = scheduler_class(optimizer, **sched_kwargs)
+    else:
+        schedule = scheduler_class(optimizer, **raw_args)
+
     if hasattr(schedule_cfg, "warmup"):
         wepoch = schedule_cfg.warmup.epochs
         lambda1 = lambda epoch: (epoch + 1) / wepoch if epoch < wepoch else 1

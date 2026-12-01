@@ -338,3 +338,120 @@ def test_demo_lpr_video_cli_e2e_cpu(tmp_path):
     assert (out_dir / "mini_out.mp4").is_file()
     stats = json.loads(stats_json.read_text(encoding="utf-8"))
     assert stats["processed_frames"] == 3
+
+
+def test_lpr_augmentations_hsv_and_scale_affine():
+    from yolo.tools.data_augmentation import ColorJitterHSV, RandomScaleAffine
+
+    img = Image.new("RGB", (200, 200), (100, 120, 140))
+    boxes = torch.tensor([[1.0, 0.25, 0.25, 0.75, 0.75]], dtype=torch.float32)
+
+    hsv = ColorJitterHSV(prob=1.0, h_gain=0.015, s_gain=0.5, v_gain=0.3)
+    img_hsv, boxes_hsv = hsv(img, boxes.clone())
+    assert img_hsv.size == (200, 200)
+    assert torch.equal(boxes_hsv, boxes)
+
+    # Zero translation/rotation with scale=0.5 checks exact shrink without HFlip
+    affine = RandomScaleAffine(prob={"prob": 1.0, "scale_range": [0.5, 0.5], "degrees": 0.0, "translate": 0.0})
+    img_aff, boxes_aff = affine(img, boxes.clone())
+    assert img_aff.size == (200, 200)
+    assert boxes_aff.shape == (1, 5)
+    expected = torch.tensor([[1.0, 0.375, 0.375, 0.625, 0.625]], dtype=torch.float32)
+    assert torch.allclose(boxes_aff, expected, atol=1e-4)
+
+    # Empty boxes remain safe
+    _, empty_out = affine(img, torch.zeros((0, 5), dtype=torch.float32))
+    assert empty_out.shape == (0, 5)
+
+
+def test_cosine_scheduler_and_bce_label_smoothing():
+    from omegaconf import OmegaConf
+    from yolo.tools.loss_functions import BCELoss
+    from yolo.utils.model_utils import create_scheduler
+
+    params = [torch.nn.Parameter(torch.zeros(4)) for _ in range(3)]
+    opt = torch.optim.SGD([{"params": [p]} for p in params], lr=0.01)
+    sched_cfg = OmegaConf.create(
+        {
+            "type": "CosineAnnealingLR",
+            "warmup": {"epochs": 3.0},
+            "args": {"total_iters": 20, "start_factor": 1, "end_factor": 0.01},
+        }
+    )
+    sched = create_scheduler(opt, sched_cfg)
+    lrs = []
+    for _ in range(20):
+        opt.step()
+        sched.step()
+        lrs.append(opt.param_groups[1]["lr"])
+    assert lrs[0] < lrs[1]
+    assert lrs[-1] < lrs[3]
+    assert lrs[-1] <= 0.0005
+
+    bce = BCELoss(label_smoothing=0.1)
+    bce_plain = BCELoss(label_smoothing=0.0)
+    targets = torch.tensor([[[1.0, 0.0, 0.0], [0.0, 0.0, 0.0]]], dtype=torch.float32)
+    preds_hi = torch.tensor([[[4.0, -4.0, -4.0], [-4.0, -4.0, -4.0]]], dtype=torch.float32)
+    assert bce(preds_hi, targets, torch.tensor(1.0)) > bce_plain(preds_hi, targets, torch.tensor(1.0))
+
+
+def test_v9_s_p2_build_and_partial_load_from_v9s():
+    from yolo.model.yolo import create_model, load_partial_weights, strip_auxiliary_branches
+
+    v9s_cfg = OmegaConf.load(project_root / "yolo" / "config" / "model" / "v9-s.yaml")
+    v9s = create_model(v9s_cfg, weight_path=None, class_num=30)
+    p2_cfg = OmegaConf.load(project_root / "yolo" / "config" / "model" / "v9-s-p2.yaml")
+    p2 = create_model(p2_cfg, weight_path=None, class_num=30)
+
+    info = load_partial_weights(p2, {"state_dict": {f"ema.model.{k}": v for k, v in v9s.model.state_dict().items()}})
+    assert info["loaded"] > 600
+    strip_auxiliary_branches(p2)
+    p2.eval()
+    with torch.no_grad():
+        out = p2(torch.zeros(1, 3, 128, 128))
+    assert len(out["Main"]) == 4
+    # Strides [4, 8, 16, 32] -> spatial maps [32, 16, 8, 4] at 128x128
+    assert [int(h[0].shape[-1]) for h in out["Main"]] == [32, 16, 8, 4]
+
+
+def test_mixup_handles_mismatched_image_sizes():
+    from PIL import Image
+
+    from yolo.tools.data_augmentation import MixUp
+
+    class _DummyParent:
+        def get_more_data(self, num=1):
+            img2 = Image.new("RGB", (416, 416), color=(20, 40, 60))
+            boxes2 = torch.tensor([[2.0, 0.2, 0.2, 0.6, 0.6]], dtype=torch.float32)
+            return [(img2, boxes2)]
+
+    mix = MixUp({"prob": 1.0, "alpha": 32.0})
+    mix.set_parent(_DummyParent())
+    img1 = Image.new("RGB", (640, 640), color=(200, 180, 160))
+    boxes1 = torch.tensor([[1.0, 0.1, 0.1, 0.3, 0.3]], dtype=torch.float32)
+
+    out_img, out_boxes = mix(img1, boxes1)
+    assert out_img.size == (640, 640)
+    assert out_boxes.shape == (2, 5)
+    assert torch.allclose(out_boxes[0], boxes1[0])
+    assert torch.allclose(out_boxes[1], torch.tensor([2.0, 0.2, 0.2, 0.6, 0.6]))
+
+
+def test_v9_m_p2_build_and_partial_load_from_v9m():
+    from yolo.model.yolo import create_model, load_partial_weights, strip_auxiliary_branches
+
+    v9m_cfg = OmegaConf.load(project_root / "yolo" / "config" / "model" / "v9-m.yaml")
+    v9m = create_model(v9m_cfg, weight_path=None, class_num=30)
+    p2_cfg = OmegaConf.load(project_root / "yolo" / "config" / "model" / "v9-m-p2.yaml")
+    p2 = create_model(p2_cfg, weight_path=None, class_num=30)
+
+    info = load_partial_weights(p2, {"state_dict": {f"ema.model.{k}": v for k, v in v9m.model.state_dict().items()}})
+    assert info["loaded"] > 600
+    strip_auxiliary_branches(p2)
+    p2.eval()
+    with torch.no_grad():
+        out = p2(torch.zeros(1, 3, 128, 128))
+    assert len(out["Main"]) == 4
+    assert [int(h[0].shape[-1]) for h in out["Main"]] == [32, 16, 8, 4]
+
+

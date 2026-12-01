@@ -11,13 +11,18 @@ from yolo.utils.logger import logger
 
 
 class BCELoss(nn.Module):
-    def __init__(self) -> None:
+    def __init__(self, label_smoothing: float = 0.0) -> None:
         super().__init__()
         # TODO: Refactor the device, should be assign by config
         # TODO: origin v9 assing pos_weight == 1?
         self.bce = BCEWithLogitsLoss(reduction="none")
+        self.label_smoothing = max(0.0, min(0.5, float(label_smoothing)))
 
     def forward(self, predicts_cls: Tensor, targets_cls: Tensor, cls_norm: Tensor) -> Any:
+        if self.label_smoothing > 0.0:
+            # Smooth only positive TAL targets so background anchor logits keep sharp 0 targets.
+            pos_factor = 1.0 - 0.5 * self.label_smoothing
+            targets_cls = torch.where(targets_cls > 0, targets_cls * pos_factor, targets_cls)
         return self.bce(predicts_cls, targets_cls).sum() / cls_norm
 
 
@@ -81,7 +86,7 @@ class YOLOLoss:
         self.class_num = class_num
         self.vec2box = vec2box
 
-        self.cls = BCELoss()
+        self.cls = BCELoss(label_smoothing=float(getattr(loss_cfg, "label_smoothing", 0.0) or 0.0))
         self.dfl = DFLoss(vec2box, reg_max)
         self.iou = BoxLoss()
 

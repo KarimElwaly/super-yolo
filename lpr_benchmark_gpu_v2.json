@@ -1,0 +1,3479 @@
+{
+  "device": "cuda:0",
+  "gpu_name": "NVIDIA GeForce RTX 5080",
+  "image_size": [
+    640,
+    640
+  ],
+  "class_num": 30,
+  "class_names": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "7aah",
+    "8",
+    "9",
+    "Beh",
+    "Een",
+    "F",
+    "Heeh",
+    "Kaaf",
+    "Laam",
+    "License Plate",
+    "Meem",
+    "Noon",
+    "Q",
+    "R",
+    "Saad",
+    "Seen",
+    "Taa",
+    "Wow",
+    "Yeeh",
+    "alef",
+    "car",
+    "daal",
+    "geem"
+  ],
+  "val_images_count": 776,
+  "warmup": 50,
+  "iters": 200,
+  "models": [
+    {
+      "name": "v9-t-v1",
+      "meta": {
+        "model_cfg": "v9-t",
+        "ckpt_path": "runs\\train\\lpr_v9t_200ep\\checkpoints\\best-epoch=15.ckpt",
+        "ckpt_mb": 32.1,
+        "params": 1890378,
+        "params_m": 1.89,
+        "fused_repconv": 42,
+        "stripped_aux_params": 751530,
+        "strides": [
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 28150,
+        "map_50_95": 64.61,
+        "map_50": 95.5,
+        "map_75": 76.51,
+        "ap_small": 50.8,
+        "ap_medium": 58.05,
+        "ap_large": 70.8,
+        "ar_100": 70.77,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 51.16,
+            "ap_50": 94.01
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 66.33,
+            "ap_50": 97.66
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 67.67,
+            "ap_50": 97.26
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 64.48,
+            "ap_50": 97.8
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 66.0,
+            "ap_50": 98.83
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 65.49,
+            "ap_50": 97.5
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 64.35,
+            "ap_50": 97.29
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 75.15,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 63.87,
+            "ap_50": 96.3
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 66.36,
+            "ap_50": 97.51
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 63.43,
+            "ap_50": 95.57
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 67.62,
+            "ap_50": 97.49
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 63.86,
+            "ap_50": 95.2
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 58.33,
+            "ap_50": 96.35
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 70.26,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 62.21,
+            "ap_50": 89.62
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 81.02,
+            "ap_50": 94.74
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 62.92,
+            "ap_50": 98.18
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 65.02,
+            "ap_50": 93.19
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 60.95,
+            "ap_50": 96.47
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 64.18,
+            "ap_50": 94.79
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 65.46,
+            "ap_50": 94.86
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 56.2,
+            "ap_50": 93.81
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 73.98,
+            "ap_50": 97.61
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 62.21,
+            "ap_50": 96.58
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 68.35,
+            "ap_50": 98.74
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 44.26,
+            "ap_50": 91.53
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 52.84,
+            "ap_50": 72.11
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 71.98,
+            "ap_50": 97.44
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.49,
+            "ap_50": 96.54
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 645,
+        "plate_exact_acc_pct": 83.23,
+        "digit_seq_acc_pct": 90.06,
+        "letter_seq_acc_pct": 88.39,
+        "cer_pct": 5.33,
+        "char_acc_pct": 94.67,
+        "plate_det_recall_50_pct": 99.54,
+        "sample_mismatches": [
+          {
+            "file_name": "00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.jpg",
+            "gt": "8 | Kaaf",
+            "pred": "8 | daal Kaaf"
+          },
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Heeh F Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 3 | Laam"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 4 | Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1737_jpg.rf.5c5f8e394e8d75e89c6957938e07bc6a.jpg",
+            "gt": "5 9 1 4 | Taa Meem Noon",
+            "pred": "5 1 4 | Meem"
+          },
+          {
+            "file_name": "1738_jpg.rf.f0e46ab703f859e2b6e197e7bf311711.jpg",
+            "gt": "9 3 8 2 | R Saad alef",
+            "pred": "3 8 2 | Seen"
+          },
+          {
+            "file_name": "1740_jpg.rf.f3901766b393e7c7481508c9b95bbda0.jpg",
+            "gt": "8 4 6 7 | Taa Wow Saad",
+            "pred": "8 4 6 | Taa Saad"
+          },
+          {
+            "file_name": "1742_jpg.rf.b83dd97e3131b88dcba5f2fd3e7d052b.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "8 | F"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.2,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 649,
+        "plate_exact_acc_pct": 83.74,
+        "digit_seq_acc_pct": 90.32,
+        "letter_seq_acc_pct": 89.03,
+        "cer_pct": 4.92,
+        "char_acc_pct": 95.08,
+        "plate_det_recall_50_pct": 99.54,
+        "sample_mismatches": [
+          {
+            "file_name": "00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.jpg",
+            "gt": "8 | Kaaf",
+            "pred": "8 | daal Kaaf"
+          },
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Heeh F Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 3 | Laam"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 4 | Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1395MDT_jpg.rf.4387351c2c605ca1972fdb3503e5462f.jpg",
+            "gt": "1 3 9 5 | Taa daal Meem",
+            "pred": "1 3 9 3 5 | Taa daal Meem"
+          },
+          {
+            "file_name": "1737_jpg.rf.5c5f8e394e8d75e89c6957938e07bc6a.jpg",
+            "gt": "5 9 1 4 | Taa Meem Noon",
+            "pred": "5 1 4 | Meem"
+          },
+          {
+            "file_name": "1738_jpg.rf.f0e46ab703f859e2b6e197e7bf311711.jpg",
+            "gt": "9 3 8 2 | R Saad alef",
+            "pred": "3 8 2 | Seen alef"
+          },
+          {
+            "file_name": "1740_jpg.rf.f3901766b393e7c7481508c9b95bbda0.jpg",
+            "gt": "8 4 6 7 | Taa Wow Saad",
+            "pred": "8 4 6 | Taa Wow Saad"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 649,
+          "plate_exact_acc_pct": 83.74,
+          "digit_seq_acc_pct": 90.32,
+          "letter_seq_acc_pct": 89.03,
+          "cer_pct": 4.92,
+          "char_acc_pct": 95.08,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 645,
+          "plate_exact_acc_pct": 83.23,
+          "digit_seq_acc_pct": 90.06,
+          "letter_seq_acc_pct": 88.39,
+          "cer_pct": 5.33,
+          "char_acc_pct": 94.67,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 644,
+          "plate_exact_acc_pct": 83.1,
+          "digit_seq_acc_pct": 89.81,
+          "letter_seq_acc_pct": 87.87,
+          "cer_pct": 5.61,
+          "char_acc_pct": 94.39,
+          "plate_det_recall_50_pct": 99.31
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 638,
+          "plate_exact_acc_pct": 82.32,
+          "digit_seq_acc_pct": 89.29,
+          "letter_seq_acc_pct": 87.23,
+          "cer_pct": 6.13,
+          "char_acc_pct": 93.87,
+          "plate_det_recall_50_pct": 99.31
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 632,
+          "plate_exact_acc_pct": 81.55,
+          "digit_seq_acc_pct": 88.9,
+          "letter_seq_acc_pct": 86.06,
+          "cer_pct": 6.62,
+          "char_acc_pct": 93.38,
+          "plate_det_recall_50_pct": 99.31
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 15.06,
+        "bs1_p50_ms": 14.73,
+        "bs1_p95_ms": 17.0,
+        "bs1_fps": 66.4,
+        "bs16_fps": 1092.0,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 267.5
+      }
+    },
+    {
+      "name": "v9-t-v2",
+      "meta": {
+        "model_cfg": "v9-t",
+        "ckpt_path": "runs\\train\\lpr_v9t_kd_v2\\checkpoints\\best-epoch=21.ckpt",
+        "ckpt_mb": 32.1,
+        "params": 1890378,
+        "params_m": 1.89,
+        "fused_repconv": 42,
+        "stripped_aux_params": 751530,
+        "strides": [
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 25090,
+        "map_50_95": 66.21,
+        "map_50": 96.23,
+        "map_75": 77.14,
+        "ap_small": 52.62,
+        "ap_medium": 59.55,
+        "ap_large": 71.74,
+        "ar_100": 71.57,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 51.78,
+            "ap_50": 94.2
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 67.82,
+            "ap_50": 97.53
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 69.13,
+            "ap_50": 98.47
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 68.07,
+            "ap_50": 98.35
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 67.7,
+            "ap_50": 98.9
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 66.05,
+            "ap_50": 97.52
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 64.15,
+            "ap_50": 96.67
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 85.15,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 65.68,
+            "ap_50": 96.62
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 67.91,
+            "ap_50": 97.34
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 64.12,
+            "ap_50": 96.49
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 68.48,
+            "ap_50": 97.81
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 65.54,
+            "ap_50": 96.35
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 58.04,
+            "ap_50": 96.01
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 70.6,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 63.98,
+            "ap_50": 96.79
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 82.85,
+            "ap_50": 94.9
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 63.35,
+            "ap_50": 99.15
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 65.91,
+            "ap_50": 96.47
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 62.36,
+            "ap_50": 98.72
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 63.33,
+            "ap_50": 93.83
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 65.64,
+            "ap_50": 96.08
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 60.1,
+            "ap_50": 95.58
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 74.03,
+            "ap_50": 97.77
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 63.29,
+            "ap_50": 96.08
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 71.31,
+            "ap_50": 97.75
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 48.73,
+            "ap_50": 91.23
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 55.07,
+            "ap_50": 75.25
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 73.39,
+            "ap_50": 98.33
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.64,
+            "ap_50": 96.57
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 671,
+        "plate_exact_acc_pct": 86.58,
+        "digit_seq_acc_pct": 92.26,
+        "letter_seq_acc_pct": 90.45,
+        "cer_pct": 3.91,
+        "char_acc_pct": 96.09,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 | Laam Seen"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 7 8 | F R"
+          },
+          {
+            "file_name": "1738_jpg.rf.f0e46ab703f859e2b6e197e7bf311711.jpg",
+            "gt": "9 3 8 2 | R Saad alef",
+            "pred": "3 8 | Seen"
+          },
+          {
+            "file_name": "1742_jpg.rf.b83dd97e3131b88dcba5f2fd3e7d052b.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "3 8 9 9 | Q"
+          },
+          {
+            "file_name": "1743_jpg.rf.16e351c3e2e1241c601ede5322d3c991.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "9 9 | Seen Q"
+          },
+          {
+            "file_name": "1746_jpg.rf.76a2e6ec4e91dad7d1ac302701eaeafd.jpg",
+            "gt": "9 7 3 2 | Seen geem Seen",
+            "pred": "9 7 3 3 | Seen geem Seen"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.2,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 671,
+        "plate_exact_acc_pct": 86.58,
+        "digit_seq_acc_pct": 92.39,
+        "letter_seq_acc_pct": 90.45,
+        "cer_pct": 3.73,
+        "char_acc_pct": 96.27,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01076_jpg.rf.5b23610843ab5a1d8af61ea9405e99b6.jpg",
+            "gt": "7 3 3 | Kaaf",
+            "pred": "7 3 3 | Kaaf Kaaf"
+          },
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | F Kaaf"
+          },
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "6 6 6 6 | Kaaf Heeh Kaaf"
+          },
+          {
+            "file_name": "05096_jpg.rf.22ef6675e2e40f89f2fcbf909eb08427.jpg",
+            "gt": "5 | Kaaf Q",
+            "pred": "5 | R Kaaf Q"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 | Laam Seen"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 7 8 | F R"
+          },
+          {
+            "file_name": "1738_jpg.rf.f0e46ab703f859e2b6e197e7bf311711.jpg",
+            "gt": "9 3 8 2 | R Saad alef",
+            "pred": "3 3 8 2 | Seen"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 671,
+          "plate_exact_acc_pct": 86.58,
+          "digit_seq_acc_pct": 92.39,
+          "letter_seq_acc_pct": 90.45,
+          "cer_pct": 3.73,
+          "char_acc_pct": 96.27,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 671,
+          "plate_exact_acc_pct": 86.58,
+          "digit_seq_acc_pct": 92.26,
+          "letter_seq_acc_pct": 90.45,
+          "cer_pct": 3.91,
+          "char_acc_pct": 96.09,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 666,
+          "plate_exact_acc_pct": 85.94,
+          "digit_seq_acc_pct": 91.61,
+          "letter_seq_acc_pct": 90.32,
+          "cer_pct": 4.18,
+          "char_acc_pct": 95.82,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 666,
+          "plate_exact_acc_pct": 85.94,
+          "digit_seq_acc_pct": 91.61,
+          "letter_seq_acc_pct": 89.94,
+          "cer_pct": 4.51,
+          "char_acc_pct": 95.49,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 661,
+          "plate_exact_acc_pct": 85.29,
+          "digit_seq_acc_pct": 90.84,
+          "letter_seq_acc_pct": 89.03,
+          "cer_pct": 4.9,
+          "char_acc_pct": 95.1,
+          "plate_det_recall_50_pct": 99.77
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 15.48,
+        "bs1_p50_ms": 15.05,
+        "bs1_p95_ms": 17.15,
+        "bs1_fps": 64.6,
+        "bs16_fps": 1081.8,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 267.5
+      }
+    },
+    {
+      "name": "v9-s-v1",
+      "meta": {
+        "model_cfg": "v9-s",
+        "ckpt_path": "runs\\train\\lpr_v9s_200ep\\checkpoints\\best-epoch=15.ckpt",
+        "ckpt_mb": 113.47,
+        "params": 7097930,
+        "params_m": 7.1,
+        "fused_repconv": 42,
+        "stripped_aux_params": 2558986,
+        "strides": [
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 21034,
+        "map_50_95": 65.42,
+        "map_50": 96.05,
+        "map_75": 77.2,
+        "ap_small": 53.38,
+        "ap_medium": 58.87,
+        "ap_large": 70.83,
+        "ar_100": 71.33,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 51.86,
+            "ap_50": 95.21
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 66.94,
+            "ap_50": 96.77
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 66.68,
+            "ap_50": 97.11
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 67.12,
+            "ap_50": 98.31
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 66.86,
+            "ap_50": 98.89
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 64.88,
+            "ap_50": 97.24
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 63.35,
+            "ap_50": 96.51
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 80.0,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 63.7,
+            "ap_50": 97.55
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 67.42,
+            "ap_50": 98.4
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 63.49,
+            "ap_50": 95.92
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 67.94,
+            "ap_50": 96.47
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 64.83,
+            "ap_50": 94.26
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 58.06,
+            "ap_50": 96.07
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 64.9,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 62.21,
+            "ap_50": 95.81
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 81.67,
+            "ap_50": 94.44
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 63.41,
+            "ap_50": 97.77
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 67.96,
+            "ap_50": 95.68
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 63.67,
+            "ap_50": 98.12
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 64.76,
+            "ap_50": 96.12
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 65.85,
+            "ap_50": 94.74
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 57.08,
+            "ap_50": 93.69
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 73.7,
+            "ap_50": 98.52
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 61.74,
+            "ap_50": 95.28
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 71.42,
+            "ap_50": 98.84
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 49.47,
+            "ap_50": 92.41
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 56.92,
+            "ap_50": 76.27
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 72.41,
+            "ap_50": 97.44
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.28,
+            "ap_50": 97.54
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 656,
+        "plate_exact_acc_pct": 84.65,
+        "digit_seq_acc_pct": 90.58,
+        "letter_seq_acc_pct": 88.77,
+        "cer_pct": 4.82,
+        "char_acc_pct": 95.18,
+        "plate_det_recall_50_pct": 99.31,
+        "sample_mismatches": [
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Kaaf Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 3 | Laam"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | Noon Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 3 8 | Noon R"
+          },
+          {
+            "file_name": "1626BRD_jpg.rf.de4336e27ea7bb224fef5e5a06b43598.jpg",
+            "gt": "1 6 2 6 | daal R Beh",
+            "pred": "1 6 2 6 | daal Beh"
+          },
+          {
+            "file_name": "1737_jpg.rf.5c5f8e394e8d75e89c6957938e07bc6a.jpg",
+            "gt": "5 9 1 4 | Taa Meem Noon",
+            "pred": "5 9 4 | Taa Meem Noon"
+          },
+          {
+            "file_name": "1738_jpg.rf.f0e46ab703f859e2b6e197e7bf311711.jpg",
+            "gt": "9 3 8 2 | R Saad alef",
+            "pred": "3 8 2 | R Saad alef"
+          },
+          {
+            "file_name": "1742_jpg.rf.b83dd97e3131b88dcba5f2fd3e7d052b.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "2 8 6 | Wow F"
+          },
+          {
+            "file_name": "1743_jpg.rf.16e351c3e2e1241c601ede5322d3c991.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "6 6 | Wow F"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.2,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 660,
+        "plate_exact_acc_pct": 85.16,
+        "digit_seq_acc_pct": 91.1,
+        "letter_seq_acc_pct": 89.03,
+        "cer_pct": 4.51,
+        "char_acc_pct": 95.49,
+        "plate_det_recall_50_pct": 99.31,
+        "sample_mismatches": [
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Kaaf Kaaf"
+          },
+          {
+            "file_name": "05096_jpg.rf.22ef6675e2e40f89f2fcbf909eb08427.jpg",
+            "gt": "5 | Kaaf Q",
+            "pred": "5 | R Kaaf Q"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 3 | Laam Wow"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | Noon Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 3 8 | Noon R"
+          },
+          {
+            "file_name": "1737_jpg.rf.5c5f8e394e8d75e89c6957938e07bc6a.jpg",
+            "gt": "5 9 1 4 | Taa Meem Noon",
+            "pred": "5 9 4 | Taa Meem Noon"
+          },
+          {
+            "file_name": "1742_jpg.rf.b83dd97e3131b88dcba5f2fd3e7d052b.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "2 8 6 | Wow F"
+          },
+          {
+            "file_name": "1743_jpg.rf.16e351c3e2e1241c601ede5322d3c991.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "3 8 6 6 | Wow F"
+          },
+          {
+            "file_name": "1746_jpg.rf.76a2e6ec4e91dad7d1ac302701eaeafd.jpg",
+            "gt": "9 7 3 2 | Seen geem Seen",
+            "pred": "9 7 3 3 | Seen geem Seen"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 660,
+          "plate_exact_acc_pct": 85.16,
+          "digit_seq_acc_pct": 91.1,
+          "letter_seq_acc_pct": 89.03,
+          "cer_pct": 4.51,
+          "char_acc_pct": 95.49,
+          "plate_det_recall_50_pct": 99.31
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 656,
+          "plate_exact_acc_pct": 84.65,
+          "digit_seq_acc_pct": 90.58,
+          "letter_seq_acc_pct": 88.77,
+          "cer_pct": 4.82,
+          "char_acc_pct": 95.18,
+          "plate_det_recall_50_pct": 99.31
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 651,
+          "plate_exact_acc_pct": 84.0,
+          "digit_seq_acc_pct": 89.94,
+          "letter_seq_acc_pct": 88.39,
+          "cer_pct": 5.23,
+          "char_acc_pct": 94.77,
+          "plate_det_recall_50_pct": 99.31
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 646,
+          "plate_exact_acc_pct": 83.35,
+          "digit_seq_acc_pct": 89.55,
+          "letter_seq_acc_pct": 88.0,
+          "cer_pct": 5.53,
+          "char_acc_pct": 94.47,
+          "plate_det_recall_50_pct": 99.31
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 641,
+          "plate_exact_acc_pct": 82.71,
+          "digit_seq_acc_pct": 89.03,
+          "letter_seq_acc_pct": 87.35,
+          "cer_pct": 5.96,
+          "char_acc_pct": 94.04,
+          "plate_det_recall_50_pct": 99.31
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 15.1,
+        "bs1_p50_ms": 14.91,
+        "bs1_p95_ms": 16.13,
+        "bs1_fps": 66.2,
+        "bs16_fps": 894.4,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 471.8
+      }
+    },
+    {
+      "name": "v9-s-v2",
+      "meta": {
+        "model_cfg": "v9-s",
+        "ckpt_path": "runs\\train\\lpr_v9s_kd_v2\\checkpoints\\best-epoch=18.ckpt",
+        "ckpt_mb": 113.47,
+        "params": 7097930,
+        "params_m": 7.1,
+        "fused_repconv": 42,
+        "stripped_aux_params": 2558986,
+        "strides": [
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 22085,
+        "map_50_95": 66.87,
+        "map_50": 96.86,
+        "map_75": 78.89,
+        "ap_small": 55.49,
+        "ap_medium": 60.07,
+        "ap_large": 71.59,
+        "ar_100": 72.21,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 52.58,
+            "ap_50": 95.44
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 69.08,
+            "ap_50": 98.26
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 69.71,
+            "ap_50": 98.63
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 68.27,
+            "ap_50": 99.41
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 66.79,
+            "ap_50": 98.93
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 66.78,
+            "ap_50": 98.12
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 64.5,
+            "ap_50": 97.77
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 80.1,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 66.49,
+            "ap_50": 98.35
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 66.97,
+            "ap_50": 97.8
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 64.93,
+            "ap_50": 97.38
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 70.04,
+            "ap_50": 97.43
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 66.16,
+            "ap_50": 96.44
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 57.76,
+            "ap_50": 95.33
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 65.98,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 63.83,
+            "ap_50": 96.35
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 83.59,
+            "ap_50": 95.0
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 63.42,
+            "ap_50": 99.39
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 69.32,
+            "ap_50": 97.45
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 65.44,
+            "ap_50": 99.57
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 67.59,
+            "ap_50": 95.91
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 67.6,
+            "ap_50": 96.26
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 64.31,
+            "ap_50": 96.38
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 75.92,
+            "ap_50": 98.6
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 63.83,
+            "ap_50": 97.22
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 72.02,
+            "ap_50": 99.31
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 49.56,
+            "ap_50": 92.18
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 57.52,
+            "ap_50": 77.21
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 73.65,
+            "ap_50": 98.25
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.32,
+            "ap_50": 97.5
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 670,
+        "plate_exact_acc_pct": 86.45,
+        "digit_seq_acc_pct": 92.65,
+        "letter_seq_acc_pct": 90.19,
+        "cer_pct": 3.57,
+        "char_acc_pct": 96.43,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.jpg",
+            "gt": "8 | Kaaf",
+            "pred": "8 | R Kaaf"
+          },
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "6 6 6 6 | Kaaf Heeh Kaaf"
+          },
+          {
+            "file_name": "01716_jpg.rf.a52080a927acfd513f0d60dc71c08546.jpg",
+            "gt": "8 9 | 7aah Kaaf",
+            "pred": "8 9 | Saad 7aah Kaaf"
+          },
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Heeh Kaaf Kaaf"
+          },
+          {
+            "file_name": "05096_jpg.rf.22ef6675e2e40f89f2fcbf909eb08427.jpg",
+            "gt": "5 | Kaaf Q",
+            "pred": "5 | R Kaaf Q"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 | Laam"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 3 8 | R"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 670,
+        "plate_exact_acc_pct": 86.45,
+        "digit_seq_acc_pct": 92.65,
+        "letter_seq_acc_pct": 90.19,
+        "cer_pct": 3.57,
+        "char_acc_pct": 96.43,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.jpg",
+            "gt": "8 | Kaaf",
+            "pred": "8 | R Kaaf"
+          },
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "6 6 6 6 | Kaaf Heeh Kaaf"
+          },
+          {
+            "file_name": "01716_jpg.rf.a52080a927acfd513f0d60dc71c08546.jpg",
+            "gt": "8 9 | 7aah Kaaf",
+            "pred": "8 9 | Saad 7aah Kaaf"
+          },
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Heeh Kaaf Kaaf"
+          },
+          {
+            "file_name": "05096_jpg.rf.22ef6675e2e40f89f2fcbf909eb08427.jpg",
+            "gt": "5 | Kaaf Q",
+            "pred": "5 | R Kaaf Q"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 | Laam"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 3 8 | R"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 667,
+          "plate_exact_acc_pct": 86.06,
+          "digit_seq_acc_pct": 93.03,
+          "letter_seq_acc_pct": 90.06,
+          "cer_pct": 3.42,
+          "char_acc_pct": 96.58,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 670,
+          "plate_exact_acc_pct": 86.45,
+          "digit_seq_acc_pct": 92.65,
+          "letter_seq_acc_pct": 90.19,
+          "cer_pct": 3.57,
+          "char_acc_pct": 96.43,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 670,
+          "plate_exact_acc_pct": 86.45,
+          "digit_seq_acc_pct": 92.52,
+          "letter_seq_acc_pct": 90.06,
+          "cer_pct": 3.65,
+          "char_acc_pct": 96.35,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 667,
+          "plate_exact_acc_pct": 86.06,
+          "digit_seq_acc_pct": 92.26,
+          "letter_seq_acc_pct": 89.55,
+          "cer_pct": 4.02,
+          "char_acc_pct": 95.98,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 661,
+          "plate_exact_acc_pct": 85.29,
+          "digit_seq_acc_pct": 91.74,
+          "letter_seq_acc_pct": 89.03,
+          "cer_pct": 4.39,
+          "char_acc_pct": 95.61,
+          "plate_det_recall_50_pct": 99.77
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 15.06,
+        "bs1_p50_ms": 14.91,
+        "bs1_p95_ms": 15.91,
+        "bs1_fps": 66.4,
+        "bs16_fps": 896.4,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 471.8
+      }
+    },
+    {
+      "name": "v9-s-p2-v2",
+      "meta": {
+        "model_cfg": "v9-s-p2",
+        "ckpt_path": "runs\\train\\lpr_v9s_p2_kd_v2\\checkpoints\\best-epoch=27.ckpt",
+        "ckpt_mb": 107.35,
+        "params": 6985368,
+        "params_m": 6.99,
+        "fused_repconv": 54,
+        "stripped_aux_params": 2085688,
+        "strides": [
+          4,
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 25294,
+        "map_50_95": 67.28,
+        "map_50": 97.4,
+        "map_75": 79.61,
+        "ap_small": 59.95,
+        "ap_medium": 60.63,
+        "ap_large": 70.76,
+        "ar_100": 72.65,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 53.24,
+            "ap_50": 95.61
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 68.68,
+            "ap_50": 98.39
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 69.04,
+            "ap_50": 98.36
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 68.21,
+            "ap_50": 98.41
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 68.27,
+            "ap_50": 99.31
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 67.19,
+            "ap_50": 98.76
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 66.97,
+            "ap_50": 98.76
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 82.52,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 66.08,
+            "ap_50": 98.55
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 68.29,
+            "ap_50": 98.71
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 65.19,
+            "ap_50": 98.01
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 69.96,
+            "ap_50": 97.26
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 68.09,
+            "ap_50": 98.42
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 59.55,
+            "ap_50": 97.27
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 65.34,
+            "ap_50": 99.74
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 65.76,
+            "ap_50": 97.9
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 82.82,
+            "ap_50": 96.82
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 63.02,
+            "ap_50": 98.8
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 70.61,
+            "ap_50": 98.29
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 64.62,
+            "ap_50": 98.37
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 65.46,
+            "ap_50": 96.34
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 67.56,
+            "ap_50": 97.84
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 64.11,
+            "ap_50": 97.97
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 74.37,
+            "ap_50": 98.73
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 64.77,
+            "ap_50": 97.73
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 73.72,
+            "ap_50": 99.97
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 50.29,
+            "ap_50": 93.62
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 57.14,
+            "ap_50": 77.29
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 74.8,
+            "ap_50": 98.18
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.63,
+            "ap_50": 98.48
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 693,
+        "plate_exact_acc_pct": 89.42,
+        "digit_seq_acc_pct": 94.97,
+        "letter_seq_acc_pct": 92.77,
+        "cer_pct": 2.15,
+        "char_acc_pct": 97.85,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00424_jpg.rf.ad688f1ef54fa68adca48452e74b762d.jpg",
+            "gt": "9 5 5 8 | Kaaf F",
+            "pred": "9 5 5 8 | R Kaaf F"
+          },
+          {
+            "file_name": "00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.jpg",
+            "gt": "8 | Kaaf",
+            "pred": "8 | R Kaaf"
+          },
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | Q Een"
+          },
+          {
+            "file_name": "01711_jpg.rf.6e8805811316696238b9228d9db04198.jpg",
+            "gt": "5 | Wow Kaaf Taa",
+            "pred": "5 | Wow Kaaf"
+          },
+          {
+            "file_name": "01716_jpg.rf.a52080a927acfd513f0d60dc71c08546.jpg",
+            "gt": "8 9 | 7aah Kaaf",
+            "pred": "8 9 | Seen 7aah Kaaf"
+          },
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Heeh Kaaf Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 | Kaaf"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.2,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 694,
+        "plate_exact_acc_pct": 89.55,
+        "digit_seq_acc_pct": 95.1,
+        "letter_seq_acc_pct": 92.9,
+        "cer_pct": 2.09,
+        "char_acc_pct": 97.91,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00424_jpg.rf.ad688f1ef54fa68adca48452e74b762d.jpg",
+            "gt": "9 5 5 8 | Kaaf F",
+            "pred": "9 5 5 8 | R Kaaf F"
+          },
+          {
+            "file_name": "00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.jpg",
+            "gt": "8 | Kaaf",
+            "pred": "8 | R Kaaf"
+          },
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | Q Een"
+          },
+          {
+            "file_name": "01711_jpg.rf.6e8805811316696238b9228d9db04198.jpg",
+            "gt": "5 | Wow Kaaf Taa",
+            "pred": "5 | Wow Kaaf"
+          },
+          {
+            "file_name": "01716_jpg.rf.a52080a927acfd513f0d60dc71c08546.jpg",
+            "gt": "8 9 | 7aah Kaaf",
+            "pred": "8 9 | Seen 7aah Kaaf"
+          },
+          {
+            "file_name": "02043_jpg.rf.64b60b6a2b61c2fafeb1f187056d6082.jpg",
+            "gt": "8 | Heeh Kaaf",
+            "pred": "8 | Heeh Kaaf Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 | Seen Kaaf"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 694,
+          "plate_exact_acc_pct": 89.55,
+          "digit_seq_acc_pct": 95.1,
+          "letter_seq_acc_pct": 92.9,
+          "cer_pct": 2.09,
+          "char_acc_pct": 97.91,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 693,
+          "plate_exact_acc_pct": 89.42,
+          "digit_seq_acc_pct": 94.97,
+          "letter_seq_acc_pct": 92.77,
+          "cer_pct": 2.15,
+          "char_acc_pct": 97.85,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 692,
+          "plate_exact_acc_pct": 89.29,
+          "digit_seq_acc_pct": 94.84,
+          "letter_seq_acc_pct": 92.52,
+          "cer_pct": 2.25,
+          "char_acc_pct": 97.75,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 694,
+          "plate_exact_acc_pct": 89.55,
+          "digit_seq_acc_pct": 94.84,
+          "letter_seq_acc_pct": 92.52,
+          "cer_pct": 2.3,
+          "char_acc_pct": 97.7,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 690,
+          "plate_exact_acc_pct": 89.03,
+          "digit_seq_acc_pct": 94.58,
+          "letter_seq_acc_pct": 92.0,
+          "cer_pct": 2.42,
+          "char_acc_pct": 97.58,
+          "plate_det_recall_50_pct": 99.54
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 19.32,
+        "bs1_p50_ms": 19.09,
+        "bs1_p95_ms": 21.22,
+        "bs1_fps": 51.8,
+        "bs16_fps": 536.7,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 846.8
+      }
+    },
+    {
+      "name": "v9-m-v1",
+      "meta": {
+        "model_cfg": "v9-m",
+        "ckpt_path": "runs\\train\\lpr_v9m_200ep\\checkpoints\\best-epoch=12.ckpt",
+        "ckpt_mb": 376.99,
+        "params": 19961262,
+        "params_m": 19.96,
+        "fused_repconv": 16,
+        "stripped_aux_params": 12718314,
+        "strides": [
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 13284,
+        "map_50_95": 66.61,
+        "map_50": 96.28,
+        "map_75": 78.19,
+        "ap_small": 55.48,
+        "ap_medium": 59.19,
+        "ap_large": 71.45,
+        "ar_100": 71.71,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 52.73,
+            "ap_50": 94.68
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 68.55,
+            "ap_50": 97.02
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 68.92,
+            "ap_50": 97.44
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 67.04,
+            "ap_50": 98.33
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 68.04,
+            "ap_50": 98.89
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 65.74,
+            "ap_50": 97.39
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 65.92,
+            "ap_50": 96.46
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 85.15,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 65.42,
+            "ap_50": 97.49
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 67.92,
+            "ap_50": 97.82
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 62.35,
+            "ap_50": 95.66
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 67.68,
+            "ap_50": 97.27
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 65.24,
+            "ap_50": 97.2
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 59.07,
+            "ap_50": 95.67
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 70.89,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 65.21,
+            "ap_50": 96.19
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 82.87,
+            "ap_50": 94.97
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 64.67,
+            "ap_50": 98.84
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 67.82,
+            "ap_50": 96.12
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 65.63,
+            "ap_50": 99.08
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 63.65,
+            "ap_50": 95.4
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 65.03,
+            "ap_50": 95.83
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 63.01,
+            "ap_50": 97.15
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 75.03,
+            "ap_50": 98.54
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 64.47,
+            "ap_50": 95.29
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 72.61,
+            "ap_50": 99.0
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 46.85,
+            "ap_50": 92.22
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 53.75,
+            "ap_50": 73.45
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 74.67,
+            "ap_50": 98.24
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.45,
+            "ap_50": 96.75
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 674,
+        "plate_exact_acc_pct": 86.97,
+        "digit_seq_acc_pct": 92.39,
+        "letter_seq_acc_pct": 90.71,
+        "cer_pct": 3.48,
+        "char_acc_pct": 96.52,
+        "plate_det_recall_50_pct": 99.54,
+        "sample_mismatches": [
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | Kaaf"
+          },
+          {
+            "file_name": "01716_jpg.rf.a52080a927acfd513f0d60dc71c08546.jpg",
+            "gt": "8 9 | 7aah Kaaf",
+            "pred": "8 9 | Seen 7aah Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 | Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1395MDT_jpg.rf.4387351c2c605ca1972fdb3503e5462f.jpg",
+            "gt": "1 3 9 5 | Taa daal Meem",
+            "pred": "1 3 9 6 5 | Taa daal Meem"
+          },
+          {
+            "file_name": "1512KK__jpg.rf.d13aa2562bb8e31a97e9dc6be70c96e3.jpg",
+            "gt": "1 5 1 2 | Taa Taa",
+            "pred": "1 5 1 2 | Q Taa"
+          },
+          {
+            "file_name": "1626BRD_jpg.rf.de4336e27ea7bb224fef5e5a06b43598.jpg",
+            "gt": "1 6 2 6 | daal R Beh",
+            "pred": "1 6 2 6 | daal R"
+          },
+          {
+            "file_name": "1737_jpg.rf.5c5f8e394e8d75e89c6957938e07bc6a.jpg",
+            "gt": "5 9 1 4 | Taa Meem Noon",
+            "pred": "5 9 1 4 | Meem Noon"
+          },
+          {
+            "file_name": "1738_jpg.rf.f0e46ab703f859e2b6e197e7bf311711.jpg",
+            "gt": "9 3 8 2 | R Saad alef",
+            "pred": "9 3 8 2 | R Seen alef"
+          },
+          {
+            "file_name": "1743_jpg.rf.16e351c3e2e1241c601ede5322d3c991.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "8 9 | daal Q"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.35,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 677,
+        "plate_exact_acc_pct": 87.35,
+        "digit_seq_acc_pct": 92.52,
+        "letter_seq_acc_pct": 90.71,
+        "cer_pct": 3.63,
+        "char_acc_pct": 96.37,
+        "plate_det_recall_50_pct": 99.54,
+        "sample_mismatches": [
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | Kaaf"
+          },
+          {
+            "file_name": "01716_jpg.rf.a52080a927acfd513f0d60dc71c08546.jpg",
+            "gt": "8 9 | 7aah Kaaf",
+            "pred": "8 9 | Seen 7aah Kaaf"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 | Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1512KK__jpg.rf.d13aa2562bb8e31a97e9dc6be70c96e3.jpg",
+            "gt": "1 5 1 2 | Taa Taa",
+            "pred": "1 5 1 2 | Q Taa"
+          },
+          {
+            "file_name": "1626BRD_jpg.rf.de4336e27ea7bb224fef5e5a06b43598.jpg",
+            "gt": "1 6 2 6 | daal R Beh",
+            "pred": "1 6 2 6 | daal R"
+          },
+          {
+            "file_name": "1737_jpg.rf.5c5f8e394e8d75e89c6957938e07bc6a.jpg",
+            "gt": "5 9 1 4 | Taa Meem Noon",
+            "pred": "5 9 1 4 | Meem Noon"
+          },
+          {
+            "file_name": "1738_jpg.rf.f0e46ab703f859e2b6e197e7bf311711.jpg",
+            "gt": "9 3 8 2 | R Saad alef",
+            "pred": "9 3 8 2 | R Seen alef"
+          },
+          {
+            "file_name": "1743_jpg.rf.16e351c3e2e1241c601ede5322d3c991.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "8 9 | daal Q"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "6 7 6 8 | Wow Beh",
+            "pred": ""
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 673,
+          "plate_exact_acc_pct": 86.84,
+          "digit_seq_acc_pct": 92.52,
+          "letter_seq_acc_pct": 90.71,
+          "cer_pct": 3.4,
+          "char_acc_pct": 96.6,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 674,
+          "plate_exact_acc_pct": 86.97,
+          "digit_seq_acc_pct": 92.39,
+          "letter_seq_acc_pct": 90.71,
+          "cer_pct": 3.48,
+          "char_acc_pct": 96.52,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 675,
+          "plate_exact_acc_pct": 87.1,
+          "digit_seq_acc_pct": 92.39,
+          "letter_seq_acc_pct": 90.71,
+          "cer_pct": 3.61,
+          "char_acc_pct": 96.39,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 677,
+          "plate_exact_acc_pct": 87.35,
+          "digit_seq_acc_pct": 92.52,
+          "letter_seq_acc_pct": 90.71,
+          "cer_pct": 3.63,
+          "char_acc_pct": 96.37,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 673,
+          "plate_exact_acc_pct": 86.84,
+          "digit_seq_acc_pct": 92.13,
+          "letter_seq_acc_pct": 90.45,
+          "cer_pct": 3.83,
+          "char_acc_pct": 96.17,
+          "plate_det_recall_50_pct": 99.54
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 11.55,
+        "bs1_p50_ms": 11.43,
+        "bs1_p95_ms": 12.67,
+        "bs1_fps": 86.5,
+        "bs16_fps": 473.3,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 847.5
+      }
+    },
+    {
+      "name": "v9-m-v2",
+      "meta": {
+        "model_cfg": "v9-m",
+        "ckpt_path": "runs\\train\\lpr_v9m_v2\\checkpoints\\best-epoch=19.ckpt",
+        "ckpt_mb": 376.99,
+        "params": 19961262,
+        "params_m": 19.96,
+        "fused_repconv": 16,
+        "stripped_aux_params": 12718314,
+        "strides": [
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 12778,
+        "map_50_95": 66.95,
+        "map_50": 97.08,
+        "map_75": 79.18,
+        "ap_small": 58.45,
+        "ap_medium": 59.71,
+        "ap_large": 71.72,
+        "ar_100": 72.15,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 53.07,
+            "ap_50": 95.59
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 68.13,
+            "ap_50": 98.31
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 69.98,
+            "ap_50": 98.81
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 68.85,
+            "ap_50": 99.31
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 67.83,
+            "ap_50": 98.94
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 66.8,
+            "ap_50": 98.55
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 66.35,
+            "ap_50": 97.88
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 77.57,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 66.41,
+            "ap_50": 98.45
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 67.82,
+            "ap_50": 97.82
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 65.4,
+            "ap_50": 98.1
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 69.75,
+            "ap_50": 97.51
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 66.99,
+            "ap_50": 98.67
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 59.72,
+            "ap_50": 96.66
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 69.61,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 64.24,
+            "ap_50": 97.96
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 84.28,
+            "ap_50": 96.0
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 63.17,
+            "ap_50": 99.01
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 68.26,
+            "ap_50": 97.78
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 64.87,
+            "ap_50": 99.18
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 63.21,
+            "ap_50": 93.79
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 68.25,
+            "ap_50": 96.83
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 63.35,
+            "ap_50": 98.14
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 75.43,
+            "ap_50": 98.82
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 64.68,
+            "ap_50": 97.22
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 72.7,
+            "ap_50": 99.93
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 47.33,
+            "ap_50": 89.12
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 56.18,
+            "ap_50": 76.48
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 75.21,
+            "ap_50": 98.74
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 73.09,
+            "ap_50": 98.85
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 699,
+        "plate_exact_acc_pct": 90.19,
+        "digit_seq_acc_pct": 94.19,
+        "letter_seq_acc_pct": 94.06,
+        "cer_pct": 2.17,
+        "char_acc_pct": 97.83,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "6 6 6 6 | daal Heeh Kaaf"
+          },
+          {
+            "file_name": "1156YCT_jpg.rf.2301c7c46bd0777533da8b41a1adbbc3.jpg",
+            "gt": "1 6 5 6 | Taa Saad Yeeh",
+            "pred": "1 1 5 6 | Taa Saad Yeeh"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 7 6"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1742_jpg.rf.b83dd97e3131b88dcba5f2fd3e7d052b.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "3 8 9 9 | Wow Q"
+          },
+          {
+            "file_name": "1743_jpg.rf.16e351c3e2e1241c601ede5322d3c991.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "2 8 6 9 | Wow Q"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "8 1 2 3 | Beh Een",
+            "pred": "8 1 3 3 | Beh Een"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "6 7 6 8 | Wow Beh",
+            "pred": "6"
+          },
+          {
+            "file_name": "1763_jpg.rf.7e68b3c48b77366ab84f6b1baf080eb8.jpg",
+            "gt": "3 3 9 8 | Laam Saad",
+            "pred": "3 8 | R Seen"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 699,
+        "plate_exact_acc_pct": 90.19,
+        "digit_seq_acc_pct": 94.19,
+        "letter_seq_acc_pct": 94.06,
+        "cer_pct": 2.17,
+        "char_acc_pct": 97.83,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "6 6 6 6 | daal Heeh Kaaf"
+          },
+          {
+            "file_name": "1156YCT_jpg.rf.2301c7c46bd0777533da8b41a1adbbc3.jpg",
+            "gt": "1 6 5 6 | Taa Saad Yeeh",
+            "pred": "1 1 5 6 | Taa Saad Yeeh"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 7 6"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1742_jpg.rf.b83dd97e3131b88dcba5f2fd3e7d052b.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "3 8 9 9 | Wow Q"
+          },
+          {
+            "file_name": "1743_jpg.rf.16e351c3e2e1241c601ede5322d3c991.jpg",
+            "gt": "3 8 6 9 | Wow Q",
+            "pred": "2 8 6 9 | Wow Q"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "8 1 2 3 | Beh Een",
+            "pred": "8 1 3 3 | Beh Een"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "6 7 6 8 | Wow Beh",
+            "pred": "6"
+          },
+          {
+            "file_name": "1763_jpg.rf.7e68b3c48b77366ab84f6b1baf080eb8.jpg",
+            "gt": "3 3 9 8 | Laam Saad",
+            "pred": "3 8 | R Seen"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 698,
+          "plate_exact_acc_pct": 90.06,
+          "digit_seq_acc_pct": 94.32,
+          "letter_seq_acc_pct": 93.81,
+          "cer_pct": 2.15,
+          "char_acc_pct": 97.85,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 699,
+          "plate_exact_acc_pct": 90.19,
+          "digit_seq_acc_pct": 94.19,
+          "letter_seq_acc_pct": 94.06,
+          "cer_pct": 2.17,
+          "char_acc_pct": 97.83,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 698,
+          "plate_exact_acc_pct": 90.06,
+          "digit_seq_acc_pct": 94.06,
+          "letter_seq_acc_pct": 94.06,
+          "cer_pct": 2.23,
+          "char_acc_pct": 97.77,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 697,
+          "plate_exact_acc_pct": 89.94,
+          "digit_seq_acc_pct": 93.81,
+          "letter_seq_acc_pct": 93.81,
+          "cer_pct": 2.38,
+          "char_acc_pct": 97.62,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 691,
+          "plate_exact_acc_pct": 89.16,
+          "digit_seq_acc_pct": 93.16,
+          "letter_seq_acc_pct": 93.03,
+          "cer_pct": 2.66,
+          "char_acc_pct": 97.34,
+          "plate_det_recall_50_pct": 99.77
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 11.68,
+        "bs1_p50_ms": 11.46,
+        "bs1_p95_ms": 12.97,
+        "bs1_fps": 85.6,
+        "bs16_fps": 472.5,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 847.5
+      }
+    },
+    {
+      "name": "v9-m-p2-ep15",
+      "meta": {
+        "model_cfg": "v9-m-p2",
+        "ckpt_path": "runs\\train\\lpr_v9m_p2_kd_v2\\checkpoints\\best-epoch=15.ckpt",
+        "ckpt_mb": 289.83,
+        "params": 19218740,
+        "params_m": 19.22,
+        "fused_repconv": 20,
+        "stripped_aux_params": 5827880,
+        "strides": [
+          4,
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 23949,
+        "map_50_95": 67.1,
+        "map_50": 97.03,
+        "map_75": 79.35,
+        "ap_small": 60.09,
+        "ap_medium": 59.71,
+        "ap_large": 71.0,
+        "ar_100": 72.45,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 52.65,
+            "ap_50": 96.1
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 67.38,
+            "ap_50": 97.98
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 69.56,
+            "ap_50": 98.55
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 67.58,
+            "ap_50": 97.79
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 67.88,
+            "ap_50": 98.97
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 66.25,
+            "ap_50": 98.57
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 67.61,
+            "ap_50": 98.49
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 85.15,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 66.25,
+            "ap_50": 98.22
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 68.08,
+            "ap_50": 98.69
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 63.58,
+            "ap_50": 97.63
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 68.93,
+            "ap_50": 95.95
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 67.84,
+            "ap_50": 98.6
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 59.85,
+            "ap_50": 96.77
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 70.16,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 65.23,
+            "ap_50": 97.92
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 82.9,
+            "ap_50": 96.94
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 62.74,
+            "ap_50": 99.0
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 69.42,
+            "ap_50": 97.92
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 65.27,
+            "ap_50": 98.76
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 65.23,
+            "ap_50": 96.11
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 67.95,
+            "ap_50": 97.48
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 62.53,
+            "ap_50": 95.31
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 74.31,
+            "ap_50": 98.33
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 64.18,
+            "ap_50": 96.34
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 72.75,
+            "ap_50": 99.98
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 47.77,
+            "ap_50": 90.34
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 56.52,
+            "ap_50": 76.77
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 75.04,
+            "ap_50": 98.82
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.42,
+            "ap_50": 98.58
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 693,
+        "plate_exact_acc_pct": 89.42,
+        "digit_seq_acc_pct": 94.45,
+        "letter_seq_acc_pct": 92.9,
+        "cer_pct": 2.21,
+        "char_acc_pct": 97.79,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00424_jpg.rf.ad688f1ef54fa68adca48452e74b762d.jpg",
+            "gt": "9 5 5 8 | Kaaf F",
+            "pred": "9 5 5 8 | R Kaaf F"
+          },
+          {
+            "file_name": "00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.jpg",
+            "gt": "8 | Kaaf",
+            "pred": "8 | R Kaaf"
+          },
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | Kaaf"
+          },
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "1 6 6 6 6 | daal Heeh Kaaf"
+          },
+          {
+            "file_name": "01711_jpg.rf.6e8805811316696238b9228d9db04198.jpg",
+            "gt": "5 | Wow Kaaf Taa",
+            "pred": "5 | Wow Kaaf"
+          },
+          {
+            "file_name": "1156YCT_jpg.rf.2301c7c46bd0777533da8b41a1adbbc3.jpg",
+            "gt": "1 6 5 6 | Taa Saad Yeeh",
+            "pred": "1 1 5 6 | Taa Saad Yeeh"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 6 | Wow Wow"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.35,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 701,
+        "plate_exact_acc_pct": 90.45,
+        "digit_seq_acc_pct": 94.71,
+        "letter_seq_acc_pct": 93.42,
+        "cer_pct": 2.11,
+        "char_acc_pct": 97.89,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "00961_jpg.rf.33e7a966b638aad6479b590d5edbf433.jpg",
+            "gt": "7 3 8 | Kaaf Noon",
+            "pred": "7 3 8 | Kaaf Een Noon"
+          },
+          {
+            "file_name": "01129_jpg.rf.9ca40048ff59156ebf464edce220d2a0.jpg",
+            "gt": "7 6 | Een Kaaf",
+            "pred": "7 6 | Kaaf"
+          },
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "1 6 6 6 6 | daal Heeh Kaaf"
+          },
+          {
+            "file_name": "01711_jpg.rf.6e8805811316696238b9228d9db04198.jpg",
+            "gt": "5 | Wow Kaaf Taa",
+            "pred": "5 | Wow Kaaf"
+          },
+          {
+            "file_name": "1156YCT_jpg.rf.2301c7c46bd0777533da8b41a1adbbc3.jpg",
+            "gt": "1 6 5 6 | Taa Saad Yeeh",
+            "pred": "1 1 5 6 | Taa Saad Yeeh"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 6 | Wow Wow"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | daal Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 5 7 8 7 | Noon R"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "8 1 2 3 | Beh Een",
+            "pred": "8 1 3 3 | Beh Een"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 692,
+          "plate_exact_acc_pct": 89.29,
+          "digit_seq_acc_pct": 94.58,
+          "letter_seq_acc_pct": 92.77,
+          "cer_pct": 2.19,
+          "char_acc_pct": 97.81,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 693,
+          "plate_exact_acc_pct": 89.42,
+          "digit_seq_acc_pct": 94.45,
+          "letter_seq_acc_pct": 92.9,
+          "cer_pct": 2.21,
+          "char_acc_pct": 97.79,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 699,
+          "plate_exact_acc_pct": 90.19,
+          "digit_seq_acc_pct": 94.84,
+          "letter_seq_acc_pct": 93.16,
+          "cer_pct": 2.11,
+          "char_acc_pct": 97.89,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 701,
+          "plate_exact_acc_pct": 90.45,
+          "digit_seq_acc_pct": 94.71,
+          "letter_seq_acc_pct": 93.42,
+          "cer_pct": 2.11,
+          "char_acc_pct": 97.89,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 700,
+          "plate_exact_acc_pct": 90.32,
+          "digit_seq_acc_pct": 94.58,
+          "letter_seq_acc_pct": 93.42,
+          "cer_pct": 2.15,
+          "char_acc_pct": 97.85,
+          "plate_det_recall_50_pct": 99.77
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 14.43,
+        "bs1_p50_ms": 14.21,
+        "bs1_p95_ms": 16.1,
+        "bs1_fps": 69.3,
+        "bs16_fps": 293.9,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 1610.6
+      }
+    },
+    {
+      "name": "v9-m-p2-last",
+      "meta": {
+        "model_cfg": "v9-m-p2",
+        "ckpt_path": "runs\\train\\lpr_v9m_p2_kd_v2\\checkpoints\\last.ckpt",
+        "ckpt_mb": 289.83,
+        "params": 19218740,
+        "params_m": 19.22,
+        "fused_repconv": 20,
+        "stripped_aux_params": 5827880,
+        "strides": [
+          4,
+          8,
+          16,
+          32
+        ]
+      },
+      "coco": {
+        "evaluated_images": 776,
+        "detections": 17230,
+        "map_50_95": 67.04,
+        "map_50": 97.05,
+        "map_75": 78.54,
+        "ap_small": 60.02,
+        "ap_medium": 59.44,
+        "ap_large": 70.85,
+        "ar_100": 72.25,
+        "per_class_ap": {
+          "1": {
+            "category_id": 0,
+            "ap_50_95": 53.03,
+            "ap_50": 96.14
+          },
+          "2": {
+            "category_id": 1,
+            "ap_50_95": 67.51,
+            "ap_50": 98.12
+          },
+          "3": {
+            "category_id": 2,
+            "ap_50_95": 68.96,
+            "ap_50": 98.31
+          },
+          "4": {
+            "category_id": 3,
+            "ap_50_95": 68.31,
+            "ap_50": 98.07
+          },
+          "5": {
+            "category_id": 4,
+            "ap_50_95": 67.23,
+            "ap_50": 99.0
+          },
+          "6": {
+            "category_id": 5,
+            "ap_50_95": 66.39,
+            "ap_50": 98.57
+          },
+          "7": {
+            "category_id": 6,
+            "ap_50_95": 66.82,
+            "ap_50": 98.64
+          },
+          "7aah": {
+            "category_id": 7,
+            "ap_50_95": 85.15,
+            "ap_50": 100.0
+          },
+          "8": {
+            "category_id": 8,
+            "ap_50_95": 65.71,
+            "ap_50": 98.29
+          },
+          "9": {
+            "category_id": 9,
+            "ap_50_95": 68.14,
+            "ap_50": 98.62
+          },
+          "Beh": {
+            "category_id": 10,
+            "ap_50_95": 64.95,
+            "ap_50": 97.97
+          },
+          "Een": {
+            "category_id": 11,
+            "ap_50_95": 68.99,
+            "ap_50": 97.02
+          },
+          "F": {
+            "category_id": 12,
+            "ap_50_95": 67.67,
+            "ap_50": 98.51
+          },
+          "Heeh": {
+            "category_id": 13,
+            "ap_50_95": 58.63,
+            "ap_50": 96.06
+          },
+          "Kaaf": {
+            "category_id": 14,
+            "ap_50_95": 69.37,
+            "ap_50": 100.0
+          },
+          "Laam": {
+            "category_id": 15,
+            "ap_50_95": 64.75,
+            "ap_50": 97.75
+          },
+          "License Plate": {
+            "category_id": 16,
+            "ap_50_95": 84.02,
+            "ap_50": 96.92
+          },
+          "Meem": {
+            "category_id": 17,
+            "ap_50_95": 61.98,
+            "ap_50": 97.42
+          },
+          "Noon": {
+            "category_id": 18,
+            "ap_50_95": 69.09,
+            "ap_50": 97.95
+          },
+          "Q": {
+            "category_id": 19,
+            "ap_50_95": 64.76,
+            "ap_50": 98.71
+          },
+          "R": {
+            "category_id": 20,
+            "ap_50_95": 65.41,
+            "ap_50": 96.4
+          },
+          "Saad": {
+            "category_id": 21,
+            "ap_50_95": 67.85,
+            "ap_50": 97.31
+          },
+          "Seen": {
+            "category_id": 22,
+            "ap_50_95": 61.07,
+            "ap_50": 95.08
+          },
+          "Taa": {
+            "category_id": 23,
+            "ap_50_95": 75.18,
+            "ap_50": 98.24
+          },
+          "Wow": {
+            "category_id": 24,
+            "ap_50_95": 65.23,
+            "ap_50": 97.28
+          },
+          "Yeeh": {
+            "category_id": 25,
+            "ap_50_95": 73.02,
+            "ap_50": 100.0
+          },
+          "alef": {
+            "category_id": 26,
+            "ap_50_95": 47.21,
+            "ap_50": 91.44
+          },
+          "car": {
+            "category_id": 27,
+            "ap_50_95": 55.82,
+            "ap_50": 76.15
+          },
+          "daal": {
+            "category_id": 28,
+            "ap_50_95": 76.2,
+            "ap_50": 99.14
+          },
+          "geem": {
+            "category_id": 29,
+            "ap_50_95": 72.78,
+            "ap_50": 98.43
+          }
+        }
+      },
+      "lpr_at_025": {
+        "conf_thresh": 0.25,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 707,
+        "plate_exact_acc_pct": 91.23,
+        "digit_seq_acc_pct": 95.35,
+        "letter_seq_acc_pct": 93.81,
+        "cer_pct": 1.95,
+        "char_acc_pct": 98.05,
+        "plate_det_recall_50_pct": 99.77,
+        "sample_mismatches": [
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "1 6 6 6 6 | daal Heeh Kaaf"
+          },
+          {
+            "file_name": "1156YCT_jpg.rf.2301c7c46bd0777533da8b41a1adbbc3.jpg",
+            "gt": "1 6 5 6 | Taa Saad Yeeh",
+            "pred": "1 1 5 6 | Taa Saad Yeeh"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 6 | Heeh"
+          },
+          {
+            "file_name": "1246LDT_jpg.rf.95ae4c279f031c5b545c6ad4c3bfcd4e.jpg",
+            "gt": "1 2 4 6 | Taa daal Laam",
+            "pred": "1 2 4 6 | Noon Taa daal Laam"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 7 8 | Q R"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "8 1 2 3 | Beh Een",
+            "pred": "8 1 3 3 | Beh Een"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "6 7 6 8 | Wow Beh",
+            "pred": ""
+          },
+          {
+            "file_name": "1763_jpg.rf.7e68b3c48b77366ab84f6b1baf080eb8.jpg",
+            "gt": "3 3 9 8 | Laam Saad",
+            "pred": "3 3 9 | Noon Saad"
+          },
+          {
+            "file_name": "1786TNE_jpg.rf.e3306c73a792e5e2a90fbe89949554bc.jpg",
+            "gt": "1 7 8 6 9 | Noon Taa",
+            "pred": "1 7 8 6 | Een Noon Taa"
+          }
+        ]
+      },
+      "lpr_best": {
+        "conf_thresh": 0.35,
+        "char_iou_thresh": 0.45,
+        "evaluated_plates": 775,
+        "exact_match_plates": 709,
+        "plate_exact_acc_pct": 91.48,
+        "digit_seq_acc_pct": 95.35,
+        "letter_seq_acc_pct": 94.06,
+        "cer_pct": 1.95,
+        "char_acc_pct": 98.05,
+        "plate_det_recall_50_pct": 99.54,
+        "sample_mismatches": [
+          {
+            "file_name": "01256_jpg.rf.e927435fee0dfe7847d6f3ec88f99871.jpg",
+            "gt": "6 6 6 6 | Heeh Kaaf",
+            "pred": "1 6 6 6 6 | daal Heeh Kaaf"
+          },
+          {
+            "file_name": "1156YCT_jpg.rf.2301c7c46bd0777533da8b41a1adbbc3.jpg",
+            "gt": "1 6 5 6 | Taa Saad Yeeh",
+            "pred": "1 1 5 6 | Taa Saad Yeeh"
+          },
+          {
+            "file_name": "1173WL__jpg.rf.ecd5aa26c549871bffeaf6184a9b4629.jpg",
+            "gt": "1 1 7 3 | Yeeh Wow",
+            "pred": "1 1 1 6 | Heeh"
+          },
+          {
+            "file_name": "1286RFD_jpg.rf.a72007deb91abf8e03699f7ba87d53b2.jpg",
+            "gt": "1 2 8 6 | alef daal F R",
+            "pred": "1 2 8 6 | daal F R"
+          },
+          {
+            "file_name": "1578RF__jpg.rf.213ad19095ae99fb17777f1cc3148009.jpg",
+            "gt": "1 5 7 8 | F R",
+            "pred": "1 9 7 8 | R"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "8 1 2 3 | Beh Een",
+            "pred": "8 1 3 3 | Beh Een"
+          },
+          {
+            "file_name": "1750_jpg.rf.5e482fc3e884b22c6f9ea682f6c4a43d.jpg",
+            "gt": "6 7 6 8 | Wow Beh",
+            "pred": ""
+          },
+          {
+            "file_name": "1763_jpg.rf.7e68b3c48b77366ab84f6b1baf080eb8.jpg",
+            "gt": "3 3 9 8 | Laam Saad",
+            "pred": "3 3 9 | Noon Saad"
+          },
+          {
+            "file_name": "1786TNE_jpg.rf.e3306c73a792e5e2a90fbe89949554bc.jpg",
+            "gt": "1 7 8 6 9 | Noon Taa",
+            "pred": "1 7 8 6 | Een Noon Taa"
+          },
+          {
+            "file_name": "1805_jpg.rf.964ffbb0adef94afce95d993be69e0ec.jpg",
+            "gt": "5 6 9 1 | Meem Q Beh",
+            "pred": "5 3 9 1 | Meem Q Beh"
+          }
+        ]
+      },
+      "lpr_sweep": [
+        {
+          "conf_thresh": 0.2,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 704,
+          "plate_exact_acc_pct": 90.84,
+          "digit_seq_acc_pct": 95.1,
+          "letter_seq_acc_pct": 93.81,
+          "cer_pct": 1.97,
+          "char_acc_pct": 98.03,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.25,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 707,
+          "plate_exact_acc_pct": 91.23,
+          "digit_seq_acc_pct": 95.35,
+          "letter_seq_acc_pct": 93.81,
+          "cer_pct": 1.95,
+          "char_acc_pct": 98.05,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.3,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 707,
+          "plate_exact_acc_pct": 91.23,
+          "digit_seq_acc_pct": 95.35,
+          "letter_seq_acc_pct": 93.81,
+          "cer_pct": 1.97,
+          "char_acc_pct": 98.03,
+          "plate_det_recall_50_pct": 99.77
+        },
+        {
+          "conf_thresh": 0.35,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 709,
+          "plate_exact_acc_pct": 91.48,
+          "digit_seq_acc_pct": 95.35,
+          "letter_seq_acc_pct": 94.06,
+          "cer_pct": 1.95,
+          "char_acc_pct": 98.05,
+          "plate_det_recall_50_pct": 99.54
+        },
+        {
+          "conf_thresh": 0.4,
+          "char_iou_thresh": 0.45,
+          "evaluated_plates": 775,
+          "exact_match_plates": 705,
+          "plate_exact_acc_pct": 90.97,
+          "digit_seq_acc_pct": 95.1,
+          "letter_seq_acc_pct": 93.81,
+          "cer_pct": 2.09,
+          "char_acc_pct": 97.91,
+          "plate_det_recall_50_pct": 99.54
+        }
+      ],
+      "gpu_bench": {
+        "precision": "FP16",
+        "bs1_mean_ms": 14.23,
+        "bs1_p50_ms": 14.04,
+        "bs1_p95_ms": 15.5,
+        "bs1_fps": 70.3,
+        "bs16_fps": 294.1,
+        "batch_fps_key": "bs16_fps",
+        "peak_vram_mb": 1610.6
+      }
+    }
+  ],
+  "visual_comparisons": [
+    "tmp\\lpr_eval_vis_v2\\cmp_00202_jpg.rf.db2bd7318db6ce224f516d40e7abc246.png",
+    "tmp\\lpr_eval_vis_v2\\cmp_00424_jpg.rf.ad688f1ef54fa68adca48452e74b762d.png",
+    "tmp\\lpr_eval_vis_v2\\cmp_1737_jpg.rf.5c5f8e394e8d75e89c6957938e07bc6a.png",
+    "tmp\\lpr_eval_vis_v2\\cmp_2082_jpg.rf.69b73a1c68f6b9e895cdb6b73a2049ba.png",
+    "tmp\\lpr_eval_vis_v2\\cmp_photo_2024-03-09_11-04-04_jpg.rf.48d312aef3067004ef4f1855918bc317.png",
+    "tmp\\lpr_eval_vis_v2\\cmp_5128TN__jpg.rf.7ea850352c22ed4cc691f01e023b7d32.png",
+    "tmp\\lpr_eval_vis_v2\\cmp_5948THD_jpg.rf.51885c0a6a88e3db6fbbf299d4710615.png",
+    "tmp\\lpr_eval_vis_v2\\cmp_00650_jpg.rf.fbd739a4796c60a66e90fe31b5141a74.png"
+  ]
+}

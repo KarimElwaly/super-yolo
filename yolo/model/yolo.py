@@ -306,6 +306,13 @@ def _extract_state_dict(weights: Union[str, Path, Dict[str, Any]]) -> Dict[str, 
     elif isinstance(raw, dict) and "model" in raw and isinstance(raw["model"], dict):
         raw = raw["model"]
 
+    if isinstance(raw, dict) and any(k.startswith("ema.model.") for k in raw):
+        return {
+            k.removeprefix("ema.model."): v
+            for k, v in raw.items()
+            if isinstance(v, torch.Tensor) and k.startswith("ema.model.")
+        }
+
     normalized: Dict[str, torch.Tensor] = {}
     for k, v in raw.items():
         if not isinstance(v, torch.Tensor):

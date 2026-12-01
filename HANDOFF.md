@@ -165,6 +165,35 @@ Source report: [lpr_benchmark_gpu.md](lpr_benchmark_gpu.md) ([JSON](lpr_benchmar
 
 ---
 
+## 3.7. Arabic / Egyptian LPR v2 Recipe Upgrades, Stride-4 `P2` & Distillation (Phase 13)
+
+Added YOLO26-inspired augmentation & optimization controls (`Mosaic`, `MixUp`, LPR-safe `RandomScaleAffine`, `ColorJitterHSV`, `CosineAnnealingLR`, positive-only `BCELoss` `label_smoothing`, extended `close_mosaic`, EMA checkpoint loading) plus additive stride-4 `P2` architectures ([yolo/config/model/v9-s-p2.yaml](yolo/config/model/v9-s-p2.yaml) and [yolo/config/model/v9-m-p2.yaml](yolo/config/model/v9-m-p2.yaml)) and Teacher-Student KD.
+
+Source reports: [lpr_benchmark_gpu_v2.md](lpr_benchmark_gpu_v2.md) ([JSON](lpr_benchmark_gpu_v2.json)) and [lpr_comparison_v9_v2_vs_yolo26.md](lpr_comparison_v9_v2_vs_yolo26.md).
+
+| Model | Variant | Params (M) | mAP@0.5:0.95 | mAP@0.5 | AP_small | Plate Exact@0.25 | Plate Exact (Best) | Char Acc | `carplates.MOV` Detections |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `v9-t` v2 | `v9-t` + KD | 1.89 | 66.21% | 96.23% | 52.62% | 86.58% | 86.58% (`@0.20`) | 96.27% | 157 |
+| `v9-s` v2 | `v9-s` + KD | 7.10 | 66.87% | 96.86% | 55.49% | 86.45% | 86.45% (`@0.25`) | 96.43% | 353 |
+| **`v9-s-p2` v2** | **`v9-s-p2` + KD** | **6.99** | **67.28%** | **97.40%** | **59.95%** | 89.42% | 89.55% (`@0.20`) | 97.91% | **753 (`745` decoded)** |
+| `v9-m` v2 | `v9-m` Recipe | 19.96 | 66.95% | 97.08% | 58.45% | 90.19% | 90.19% (`@0.25`) | 97.83% | 552 |
+| **`v9-m-p2` v2 (last)** | **`v9-m-p2` + 4-scale KD** | **19.22** | 67.04% | 97.05% | **60.02%** | **91.23%** | **91.48% (`@0.35`)** | **98.05%** | **782 (`760` decoded)** |
+
+- **Recommended LPR Checkpoints:**
+  - Best end-to-end Plate Exact & video recall: `runs/train/lpr_v9m_p2_kd_v2/checkpoints/last.ckpt` (`model=v9-m-p2`)
+  - Best lightweight / highest detection mAP: `runs/train/lpr_v9s_p2_kd_v2/checkpoints/best-epoch=27.ckpt` (`model=v9-s-p2`)
+  - Best tiny edge model: `runs/train/lpr_v9t_kd_v2/checkpoints/best-epoch=21.ckpt` (`model=v9-t`)
+- **Video Demo Command (Best Overall LPR Model):**
+  ```powershell
+  .\.venv\Scripts\python.exe inference/demo_lpr_video.py `
+    --model v9-m-p2 --weights runs/train/lpr_v9m_p2_kd_v2/checkpoints/last.ckpt `
+    --source C:\Users\gpuUser\Documents\defectsfinetune\carplates.MOV `
+    --output-name carplates_lpr_v9m_p2_v2.mp4 --device cuda --fp16 --plate-zoom
+  ```
+- **Suite Verification (Phase 13):** `scripts/check_licenses.py` -> `114` packages compliant; `.venv\Scripts\python.exe -m pytest tests\test_lpr_eval.py tests\test_cpu_upgrade_plan.py tests\test_upgrade_smoke.py tests\test_model tests\test_utils tests\test_tools\test_data_augmentation.py tests\test_tools\test_loss_functions.py tests\test_tools\test_data_loader.py -v -p no:cacheprovider` -> **`79 passed`** (in `78.71s`).
+
+---
+
 ## 4. Production Workflow Commands (`.venv`)
 
 > Note: Examples use Windows PowerShell (`.venv\Scripts\python.exe`). On Linux/macOS replace with `.venv/bin/python`.
