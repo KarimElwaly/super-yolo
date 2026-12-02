@@ -119,7 +119,8 @@ data/
 /datasets
 */data
 weights/
-exports/
+exports/*
+!exports/lpr_v2/
 tmp/
 
 # Datasets and model checkpoints
@@ -157,3 +158,6 @@ node_modules/
 
 # Not ignore image for demo
 !demo/images/*/*.png
+
+# Ship lightweight LPR v2 EMA weights (<100 MB each)
+!exports/lpr_v2/*.pt

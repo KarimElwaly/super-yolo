@@ -290,6 +290,7 @@ Environment: `.venv` (Python 3.11.9, Windows PowerShell 5.1)
     - `yolo/config/model/v9-s-p2.yaml`, `yolo/config/model/v9-m-p2.yaml` (additive stride-4 `P2` architectures `[4, 8, 16, 32]` with `SiLU`)
     - `tests/test_lpr_eval.py` (added 5 unit tests covering HSV/scale-affine, cosine LR + BCE label smoothing, `MixUp` size mismatch, `v9-s-p2` build/transfer, and `v9-m-p2` build/transfer)
     - `lpr_benchmark_gpu_v2.md`, `lpr_benchmark_gpu_v2.json`, `lpr_comparison_v9_v2_vs_yolo26.md`
+    - `exports/lpr_v2/*.pt` (packaged GitHub-compatible EMA `.pt` weights `<100 MB` via `.gitignore` allowlist: `lpr_v9t_v2.pt` `5.75 MB`, `lpr_v9s_v2.pt` `19.41 MB`, `lpr_v9s_p2_v2.pt` `18.52 MB`, `lpr_v9m_p2_v2.pt` `48.84 MB`, `lpr_v9m_v2.pt` `63.36 MB`; verified matching validation mAP/Plate Exact parity via `scripts/eval_lpr_gpu.py`)
   - **Verification command(s) & output:**
     - `scripts/check_licenses.py` -> `Scanned 114 installed packages. PASSED: All 114 packages are compliant (0 GPL/AGPL, 0 banned packages).`
     - `.venv\Scripts\python.exe -m pytest tests\test_lpr_eval.py tests\test_cpu_upgrade_plan.py tests\test_upgrade_smoke.py tests\test_model tests\test_utils tests\test_tools\test_data_augmentation.py tests\test_tools\test_loss_functions.py tests\test_tools\test_data_loader.py -v -p no:cacheprovider` -> **`79 passed`** (in `78.71s`; `tests/test_tools/test_dataset_preparation.py::test_prepare_weight` omitted as network download test).

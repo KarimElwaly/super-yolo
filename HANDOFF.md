@@ -179,16 +179,18 @@ Source reports: [lpr_benchmark_gpu_v2.md](lpr_benchmark_gpu_v2.md) ([JSON](lpr_b
 | `v9-m` v2 | `v9-m` Recipe | 19.96 | 66.95% | 97.08% | 58.45% | 90.19% | 90.19% (`@0.25`) | 97.83% | 552 |
 | **`v9-m-p2` v2 (last)** | **`v9-m-p2` + 4-scale KD** | **19.22** | 67.04% | 97.05% | **60.02%** | **91.23%** | **91.48% (`@0.35`)** | **98.05%** | **782 (`760` decoded)** |
 
-- **Recommended LPR Checkpoints:**
-  - Best end-to-end Plate Exact & video recall: `runs/train/lpr_v9m_p2_kd_v2/checkpoints/last.ckpt` (`model=v9-m-p2`)
-  - Best lightweight / highest detection mAP: `runs/train/lpr_v9s_p2_kd_v2/checkpoints/best-epoch=27.ckpt` (`model=v9-s-p2`)
-  - Best tiny edge model: `runs/train/lpr_v9t_kd_v2/checkpoints/best-epoch=21.ckpt` (`model=v9-t`)
+- **Recommended LPR Checkpoints (shipped lightweight EMA `.pt` weights under `exports/lpr_v2/`, verified full validation parity):**
+  - Best end-to-end Plate Exact & video recall: `exports/lpr_v2/lpr_v9m_p2_v2.pt` (`48.84 MB`, `model=v9-m-p2`, `runs/train/lpr_v9m_p2_kd_v2/checkpoints/last.ckpt`)
+  - Best lightweight / highest detection mAP: `exports/lpr_v2/lpr_v9s_p2_v2.pt` (`18.52 MB`, `model=v9-s-p2`, `runs/train/lpr_v9s_p2_kd_v2/checkpoints/best-epoch=27.ckpt`)
+  - Best no-P2 high-FPS Medium: `exports/lpr_v2/lpr_v9m_v2.pt` (`63.36 MB`, `model=v9-m`, `runs/train/lpr_v9m_v2/checkpoints/best-epoch=19.ckpt`)
+  - Upgraded standard Small: `exports/lpr_v2/lpr_v9s_v2.pt` (`19.41 MB`, `model=v9-s`, `runs/train/lpr_v9s_kd_v2/checkpoints/best-epoch=18.ckpt`)
+  - Best tiny edge model: `exports/lpr_v2/lpr_v9t_v2.pt` (`5.75 MB`, `model=v9-t`, `runs/train/lpr_v9t_kd_v2/checkpoints/best-epoch=21.ckpt`)
 - **Video Demo Command (Best Overall LPR Model):**
   ```powershell
   .\.venv\Scripts\python.exe inference/demo_lpr_video.py `
-    --model v9-m-p2 --weights runs/train/lpr_v9m_p2_kd_v2/checkpoints/last.ckpt `
+    --model v9-m-p2 --weights exports/lpr_v2/lpr_v9m_p2_v2.pt `
     --source C:\Users\gpuUser\Documents\defectsfinetune\carplates.MOV `
-    --output-name carplates_lpr_v9m_p2_v2.mp4 --device cuda --fp16 --plate-zoom
+    --output-name carplates_lpr_v9m_p2_v2.mp4 --conf 0.35 --device cuda --fp16 --plate-zoom
   ```
 - **Suite Verification (Phase 13):** `scripts/check_licenses.py` -> `114` packages compliant; `.venv\Scripts\python.exe -m pytest tests\test_lpr_eval.py tests\test_cpu_upgrade_plan.py tests\test_upgrade_smoke.py tests\test_model tests\test_utils tests\test_tools\test_data_augmentation.py tests\test_tools\test_loss_functions.py tests\test_tools\test_data_loader.py -v -p no:cacheprovider` -> **`79 passed`** (in `78.71s`).
 

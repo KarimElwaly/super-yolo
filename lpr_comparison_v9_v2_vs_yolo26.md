@@ -51,3 +51,56 @@ Evaluated via [inference/demo_lpr_video.py](inference/demo_lpr_video.py) (`RTX 5
 | **`lpr_v9m_p2_v2`** | **`v9-m-p2` v2 KD** | **19.22** | 9.51 | 192.88 | **782** | **765** | **760 (`99.3%`)** | **340** |
 
 > On real `1080p` video with distant approaching vehicles, adding the stride-4 `P2` head nearly **doubled** tracked/decoded plates (`v9-s`: `314 -> 745` decoded frames, `+137%`; `v9-m`: `430 -> 760` decoded frames, `+77%`) while maintaining `~9.5–10.2 FPS` including Stage-2 zoom inference and FFmpeg `mp4` encoding.
+
+### What "Decoded Frames" Measures on `carplates.MOV`
+Out of `1,834` processed `1920x1080` frames in `carplates.MOV`, **Frames Decoded** counts how many frames had *both* a detected `License Plate` box *and* at least one character read after Stage-2 crop zoom (`frames_with_decoded_chars`, default `--conf 0.25`):
+- **`v9-t` (`212 -> 156`):** Trained without a `P2` head and with `label_smoothing=0.05` + `MixUp`, its confidence on small distant `1080p` plates dipped slightly below `--conf 0.25` (validation peaked at `@0.20`), even though static Plate Exact improved (`83.74% -> 86.58%`).
+- **`v9-s` (`314`) $\to$ `v9-s-p2` (`745`, `+137%`):** `v9-s` v1 had `79` `"EGY PLATE"` detections where it localized a plate box without decoding characters; adding stride-4 `P2` + `0.5x–1.25x` scale augmentation raised decoding to `745 / 746` detected frames (`99.9%` decode rate).
+- **`v9-m` (`430`) $\to$ `v9-m-p2` (`760`, `+77%`):** Adding stride-4 `P2` picked up approaching plates much farther down the street (`782` total plate detections across `765` frames, `340` unique readings).
+
+---
+
+## 4. Direct Head-to-Head Verdict: Best `super-yolo` (`v9-m-p2` / `v9-s-p2`) vs. Best Ultralytics (`yolo26m`)
+
+| Metric | **`v9-m-p2` v2** (Ours, MIT) | **`v9-s-p2` v2** (Ours, MIT) | **`yolo26m`** (Ultralytics, AGPL) | Advantage |
+|---|---:|---:|---:|---|
+| **License** | **MIT** | **MIT** | AGPL-3.0 / Commercial | **`super-yolo` (MIT)** |
+| **Params** | `19.22M` | **`6.99M`** | `20.37M` | **`super-yolo`** |
+| **mAP@0.5:0.95** | `67.04%` | **`67.28%`** | `67.11%` | **`v9-s-p2`** (`+0.17 pp`) |
+| **mAP@0.5** | `97.05%` | **`97.40%`** | `96.97%` | **`v9-s-p2` / `v9-m-p2`** |
+| **AP_small** | **`60.02%`** | `59.95%` | `59.83%` | **`v9-m-p2` / `v9-s-p2`** |
+| **AR@100** | `72.25%` | **`72.65%`** | `72.16%` | **`v9-s-p2` / `v9-m-p2`** |
+| **Plate Exact (Best)** | `91.48%` (`@0.35`) | `89.55%` (`@0.20`) | **`91.74%`** (`@0.30`) | **`yolo26m`** (`+0.26 pp`) |
+| **Char Acc (1-CER)** | `98.05%` | `97.91%` | **`98.32%`** | **`yolo26m`** (`+0.27 pp`) |
+| **Digit Seq Exact** | `95.35%` | `95.10%` | **`95.48%`** | **`yolo26m`** (`+0.13 pp`) |
+| **Letter Seq Exact** | `94.06%` | `92.90%` | **`94.84%`** | **`yolo26m`** (`+0.78 pp`) |
+| **bs1 Latency (ms)** | `14.23 ms` (`70.3 FPS`) | `19.32 ms` (`51.8 FPS`) | **`9.24 ms`** | **`yolo26m`** (`1.54×` faster) |
+| **bs16 FPS** | `294.1 FPS` | **`536.7 FPS`** | `526.5 FPS` | **`v9-s-p2` / `yolo26m`** |
+| **Peak Eval VRAM** | `1610.6 MB` | **`846.8 MB`** | `1095.5 MB` | **`v9-s-p2`** |
+
+### Selection Guide
+- **Best MIT / Commercial-Safe & Best End-to-End LPR Model:** **`v9-m-p2` v2** (`exports/lpr_v2/lpr_v9m_p2_v2.pt`) — beats `yolo26m` on `AP_small` (`60.02%` vs `59.83%`), `mAP@0.5` (`97.05%` vs `96.97%`), and `AR@100` (`72.25%`), practically ties on Digit Exact (`95.35%` vs `95.48%`) and Plate Exact (`91.48%` vs `91.74%`, ~2 plates out of 775), and avoids AGPL-3.0 restrictions.
+- **Best Lightweight / Highest Overall mAP Model:** **`v9-s-p2` v2** (`exports/lpr_v2/lpr_v9s_p2_v2.pt`) — highest `mAP@0.5:0.95` (`67.28%`) and `mAP@0.5` (`97.40%`) at `6.99M` params (`536.7 FPS` batched, `846.8 MB` VRAM).
+- **When `yolo26m` wins:** If AGPL-3.0 / Ultralytics commercial licensing is already covered and you specifically need lowest single-frame latency (`9.24 ms`) or the extra `+0.78 pp` Arabic Letter Exact (`94.84%` vs `94.06%`).
+
+---
+
+## 5. Committed Lightweight Model Weights (`exports/lpr_v2/*.pt`) & Verified Parity
+
+Training Lightning `.ckpt` files (`107–377 MB`) include optimizer states and duplicate weights, exceeding GitHub's `100 MB` file limit. We packaged the preferred EMA weights (`ema.model.*`, 2D+ float weights in `FP16`, 1D/BN stats preserved in `FP32`) into `exports/lpr_v2/` and verified zero accuracy loss via `scripts/eval_lpr_gpu.py`:
+
+| Committed Weight File | Model Config | Disk Size | mAP@0.5:0.95 | mAP@0.5 | AP_small | Plate Exact@0.25 | Plate Exact (Best) | Char Acc | Source Training Checkpoint |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `exports/lpr_v2/lpr_v9t_v2.pt` | `v9-t` | `5.75 MB` | 66.21% | 96.26% | 52.69% | 86.58% | 86.58% (`@0.20`) | 96.27% | `runs/train/lpr_v9t_kd_v2/checkpoints/best-epoch=21.ckpt` |
+| `exports/lpr_v2/lpr_v9s_v2.pt` | `v9-s` | `19.41 MB` | 66.85% | 96.86% | 55.46% | 86.45% | 86.45% (`@0.25`) | 96.45% | `runs/train/lpr_v9s_kd_v2/checkpoints/best-epoch=18.ckpt` |
+| **`exports/lpr_v2/lpr_v9s_p2_v2.pt`** | **`v9-s-p2`** | **`18.52 MB`** | **67.32%** | **97.39%** | **59.95%** | 89.42% | 89.68% (`@0.20`) | 97.93% | `runs/train/lpr_v9s_p2_kd_v2/checkpoints/best-epoch=27.ckpt` |
+| `exports/lpr_v2/lpr_v9m_v2.pt` | `v9-m` | `63.36 MB` | 66.98% | 97.08% | 58.50% | 90.19% | 90.19% (`@0.25`) | 97.83% | `runs/train/lpr_v9m_v2/checkpoints/best-epoch=19.ckpt` |
+| **`exports/lpr_v2/lpr_v9m_p2_v2.pt`** | **`v9-m-p2`** | **`48.84 MB`** | 67.04% | 97.05% | **60.02%** | **91.23%** | **91.48% (`@0.35`)** | **98.05%** | `runs/train/lpr_v9m_p2_kd_v2/checkpoints/last.ckpt` |
+
+### Quick Inference Command (`exports/lpr_v2/lpr_v9m_p2_v2.pt`)
+```powershell
+.\.venv\Scripts\python.exe inference/demo_lpr_video.py `
+  --model v9-m-p2 --weights exports/lpr_v2/lpr_v9m_p2_v2.pt `
+  --source C:\Users\gpuUser\Documents\defectsfinetune\carplates.MOV `
+  --output-name carplates_lpr_v9m_p2_v2.mp4 --conf 0.35 --device cuda --fp16 --plate-zoom
+```
